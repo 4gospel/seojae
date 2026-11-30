@@ -1000,7 +1000,7 @@ const NEWS=[
   ["↘","고른 구절을 노트로","본문에서 고른 구절은 「노트에 ↘」로 묵상 노트의 「■ 말씀」 칸에 장절과 함께 들어가요.",""],
   ["🔥","빠뜨린 날도, 이틀 치도","하루를 놓쳤어도 묵상 카드의 ‹로 그날에 가서 채우면 아침이 다시 이어져요. 이틀 치가 함께 나온 날에도 장마다 작은 체크칸이 붙어요.",""]]},
  {id:"2026-11-30y",date:"2026년 11월 30일",title:"화면은 단정하게, 글은 안전하게",items:[
-  ["📖","묵상 화면이 단정해졌어요","다른 번역(개역개정·새한글·새번역·NIV)은 장절 옆 작은 글씨로, 「주석 보기」는 「⋯ 더 보기」 안으로 옮겼어요. 「성경 책장」은 「묵상 책장」으로 이름을 바꾸고, 원고지 분량은 노트 아래에 보여 드려요.",""],
+  ["📖","묵상 화면이 단정해졌어요","다른 번역(개역개정·새한글·새번역·NIV)은 장절 옆 작은 글씨로, 「주석 보기」는 「⋯ 더 보기」 안으로 옮겼어요. 「성경 책장」은 「묵상 책장」으로 이름을 바꾸고, 성경 본문은 접힌 채로 시작해 쓰기 칸이 바로 보여요.",""],
   ["💡","들어오실 때마다 오늘의 팁","앱을 열 때마다 아침 서재를 더 잘 쓰는 팁을 하나씩 보여 드려요. 「📖 매뉴얼에서 자세히」로 그 장이 바로 열리고, 팁 창 아래 「팁 창 그만 보기」로 끌 수 있어요.",""],
   ["✓","누르지 않아도 저절로 간직","글은 쓰는 동안 저절로 간직돼요. PC에서는 Ctrl+Shift+J(맥은 ⌘⇧J)로 어디서든 빠른 메모를 열어요. 휴대폰 뒤로가기는 묵상 책장 같은 창에서도 한 단계씩 돌아가요.",""],
   ["🔒","내 글을 더 안전하게","앱이 정해 둔 곳하고만 주고받고, 함께 쓰는 컴퓨터에서 연결을 끊으면 그 기기에 남은 글까지 지워요. 남이 준 백업 파일 속 숨은 코드도 걸러요.",""]]},
@@ -1573,8 +1573,9 @@ addEventListener("resize",()=>{ const p=$("#sunpanel"); if(!p) return; const w=s
   if(innerWidth-w<640){ sunClose(); toast("창이 좁아져 해설 창을 닫았습니다 — 「묵상 길잡이(해설)」를 누르면 카드 아래에 펼쳐집니다"); }
   else if(w!==NSIDE){ NSIDE=w; p.style.width=w+"px"; sideGapPaint(); } });
 // 휴대폰은 처음엔 접힘(쓸 종이가 먼저 보이게) — 한 번 펼치면 그 뒤로는 기억
-const suOpen=()=>{ try{ const v=localStorage.getItem("seojae.suOpen"); return v==null?innerWidth>700:v!=="0"; }catch(_){ return innerWidth>700; } };
-function suToggle(){ try{ localStorage.setItem("seojae.suOpen",suOpen()?"0":"1"); }catch(_){} paintSu(); }
+let SU_OPEN=false;   // 묵상에 들어올 때마다 성경 본문은 접힌 채로 시작(2026-11-30 팀장님 「기본적으로 접힌 상태」) — 그 자리에서 펴고 접기는 그대로
+const suOpen=()=>SU_OPEN;
+function suToggle(){ SU_OPEN=!SU_OPEN; paintSu(); }
 // 「이 본문으로 쓰기」(2026-11-23 실제 사용자 점검: 이미 쓴 묵상이 열려 있으면 그 글의 본문·제목을 덮던 것) — 다른 본문으로 쓴 글이 열려 있으면 새 묵상으로 열고, 넣은 뒤 쓰는 칸으로 내려감
 function suUse(){ const P=suPassage(SU); if(!P) return; const W=editId?S.writings.find(x=>x.id===editId):null, cur=($("#wpassage")?.value||"").trim();
   if(W&&!wEmpty(W)&&cur&&cur!==P.label){ go("write",{new:true,track:"bible",type:"묵상"}); return setTimeout(()=>suUseFill(P,true),120); }
@@ -2213,7 +2214,7 @@ addEventListener("popstate",e=>{ const st=e.state, ov=sjOverlay();
   if(Date.now()-BACK_WARN<2500){ history.back(); return; }   // 한 번 더 → 앱을 나감
   BACK_WARN=Date.now(); toast("뒤로 한 번 더 누르면 앱을 나갑니다"); try{ history.pushState(SJ_CUR||{sj:++SJ,tab,o:{}},""); }catch(_){} });
 let TRACK_PICK=false;   // 메뉴(묵상/글쓰기)로 갈래를 정해 들어왔는가
-function goInner(t,o){ TRACK_PICK=!!o.track; if(editId&&FRESH[editId]!=null&&o.edit!==editId) dropFresh(editId); if(SCRIV_EDIT){ if($("#scta")) scrivAuto(true); SCRIV_EDIT=null; } if(NEW_BUILD&&t!=="write") setTimeout(tryReload,800); if(RF){ RF=null; $("#rfcard")?.remove(); } if(t!=="write"){ if(AI_MODE!=="research") aiClose(); keepAwake(false); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }   // 미뤄 둔 새 버전은 글 화면을 나갈 때 · 다듬기 상자·AI 창 닫기
+function goInner(t,o){ if(t==="write"&&tab!=="write") SU_OPEN=false; TRACK_PICK=!!o.track; if(editId&&FRESH[editId]!=null&&o.edit!==editId) dropFresh(editId); if(SCRIV_EDIT){ if($("#scta")) scrivAuto(true); SCRIV_EDIT=null; } if(NEW_BUILD&&t!=="write") setTimeout(tryReload,800); if(RF){ RF=null; $("#rfcard")?.remove(); } if(t!=="write"){ if(AI_MODE!=="research") aiClose(); keepAwake(false); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }   // 미뤄 둔 새 버전은 글 화면을 나갈 때 · 다듬기 상자·AI 창 닫기
   if(t==="write"&&!o.edit&&!o.fromNote&&!o.fromWriting&&!o.new){   // 쓰기로 들어오면 오늘 쓴 글이 있을 때 그 글을 이어서 (묵상 먼저). 새로 쓰려면 「새 글」
     const tr=o.track||track, ws=live().filter(w=>w.date===(o.date||today())&&w.track===tr); const w=ws.find(x=>x.type==="묵상")||ws[0]; if(w){ o=Object.assign({},o,{edit:w.id}); } }
   { const ew=o.edit&&S.writings.find(x=>x.id===o.edit); if(ew&&ew.trashed){ t="drawer"; o={sub:"trash"}; setTimeout(()=>toast("휴지통에 있는 글입니다. 「되살리기」를 누른 뒤 열 수 있습니다"),100); } }
@@ -3589,6 +3590,14 @@ function stuHover(e){ const C=STU.cd, w=$("#studioview .stuwrap"), svg=w?.queryS
   tip.innerHTML=`<b>${isNaN(dt)?esc(x.d):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${"일월화수목금토"[dt.getDay()]})`}</b><span><i class="l1"></i>연 기기 ${a}</span><span><i class="l2"></i>새로 시작 ${n}</span><span><i class="l4"></i>다시 온 기기 ${Math.max(0,a-n)}</span><span><i class="l3"></i>초대 문 앞 ${dr}</span>${op?`<span><i></i>앱 연 횟수 ${op}</span>`:""}`; tip.hidden=false;
   const k=r.width/C.W, tw=tip.offsetWidth, th=tip.offsetHeight, cx=px*k, cy=C.Y(Math.max(a,n,dr))*k;
   tip.style.left=Math.max(0,Math.min(r.width-tw,cx+(cx>r.width/2?-tw-12:12)))+"px"; tip.style.top=Math.max(0,cy-th/2)+"px"; }
+// 새 응원 한마디는 열 때 한 번 팝업(2026-11-30 팀장님 「작성하면 내 메인 프로그램 실행 시 팝업으로」) — 서버 cheerList_가 공개 창구에 대신 물음, 본 것은 이 기기 seojae.cheerSeen(가장 새것의 시각)
+async function cheerCheck(){ if(!GAS||AUTH_FAIL) return; let L=[]; try{ L=await gcall("cheerList"); }catch(_){ return; } if(!Array.isArray(L)||!L.length) return;
+  let seen=""; try{ seen=localStorage.getItem("seojae.cheerSeen")||""; }catch(_){} const fresh=L.filter(c=>c.d>seen); if(!fresh.length) return;
+  let n=0; const show=()=>{ if(document.querySelector(".newsview,.askview")&&n++<60) return setTimeout(show,1500); cheerShow(fresh,L[0].d); }; show(); }
+function cheerShow(list,top){ $("#cheerpop")?.remove(); const ov=document.createElement("div"); ov.id="cheerpop"; ov.className="newsview";
+  ov.innerHTML=`<article class="newscard" role="dialog" aria-modal="true" aria-labelledby="cheerph"><p class="newsk">응원 한마디</p><h3 class="newst" id="cheerph">새 응원이 ${list.length}개 왔어요</h3><ul class="chlist">${list.slice(0,30).map(c=>`<li><span class="chm">${esc(bkWhen(c.d))}${c.n?` · ${esc(c.n)}`:""}</span><p>${esc(c.t)}</p></li>`).join("")}</ul><div class="newsacts"><button class="btn ink newsok" data-x>고맙습니다</button></div><p class="newsfoot">지난 응원은 설정 → 도움 → 「관리 스튜디오 (공개판)」에서 다시 봐요.</p></article>`;
+  document.body.appendChild(ov); const close=()=>{ try{ localStorage.setItem("seojae.cheerSeen",top); }catch(_){} ov.remove(); removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+  ov.onclick=e=>{ if(e.target===ov||e.target.closest("[data-x]")) close(); }; addEventListener("keydown",k,true); }
 function studioSum(days,key){ return days.reduce((a,x)=>a+(+x.a[key]||0),0); }
 function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.data;
   const head=`<div class="rthead"><p class="newsk">관리 스튜디오 · 아침 서재 공개판 (보기만)</p><button class="rtx" data-x aria-label="닫기" title="닫기 (Esc)">✕</button></div>
@@ -3624,6 +3633,7 @@ function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.d
       <section class="stus"><h4>판 번호</h4>${bars(vrows.map(([l,v])=>({l:"판 "+l,v,mx:vmx})))}</section>
       <section class="stus"><h4>창구가 대신 한 일 <small>(${STU.days}일)</small></h4>${grp("gw.",{aiShared:"함께 쓰는 AI",llGuide:"생명의 삶 길잡이",suGuide:"매일성경 길잡이",dailyLL:"생명의 삶 본문",dailyBible:"매일성경 본문",searchBooks:"책 찾기",bookDetail:"책 정보",musicFind:"찬송가·CCM 찾기",feedback:"의견 보내기",suYt:"해설 영상 찾기"})}<p class="hint" style="margin-top:8px">AI 켠 기기 날 수 ${sum("aiOn").toLocaleString()} · 함께 읽기 쓰는 기기 날 수 ${sum("alsoOn").toLocaleString()}</p></section>
       <section class="stus"><h4>창구 열쇠</h4>${[["gemini","함께 쓰는 AI(제미나이)"],["youtube","찬송가·CCM(유튜브)"],["kakao","책 찾기(카카오)"],["nl","목차·쪽수(국립중앙도서관)"],["gClient","구글 자동 잇기"]].map(([k,l])=>`<p class="stukey ${K[k]?"on":""}"><i></i>${l} <b>${K[k]?"켜짐":"꺼짐"}</b></p>`).join("")}</section>
+      <section class="stus stucheer"><h4>응원 한마디 <small>(${(D.cheers||[]).length}개 · 새것부터)</small></h4>${(D.cheers||[]).length?`<ul class="chlist">${D.cheers.slice(0,100).map(c=>`<li><span class="chm">${esc(bkWhen(c.d))}${c.n?` · ${esc(c.n)}`:""}</span><p>${esc(c.t)}</p></li>`).join("")}</ul>`:`<p class="hint">아직 받은 응원이 없습니다.</p>`}</section>
     </div>
     <p class="hint stufoot">모든 숫자는 기기가 하루 한 번 보낸 <b>익명 합계</b>입니다(통계를 끈 기기·「추적 안 함」 기기는 빠짐). 기능 횟수는 쓰는 동안 2분마다·화면을 떠날 때 보내져 그날 바로 채워집니다(2026-11-30부터 — 그 앞은 다음에 열 때 하루 늦게, 다시 열지 않은 기기 몫은 빠짐). 「다시 온 기기」는 그날 연 기기에서 처음 연 기기를 뺀 수(같은 기기는 하루 한 번)이고, 「얼마나 써 왔나」는 처음 쓴 날부터 지난 기간입니다. 「초대 문 앞」은 암호 창이 뜬 기기, 「시작 고르는 중」은 구글/이 기기를 아직 고르지 않은 기기입니다. 받은 시각 ${esc(bkWhen(D.at))}</p></article>`; }
 
@@ -9225,4 +9235,4 @@ function ensurePlan(){
 { const W=(n,f)=>function(...a){ if(n==="rtPaint"&&RT_PLAN===-1) return rtPaintAll(...a); return RT_PLAN>0&&plansAlso()[RT_PLAN-1]?withPlan(RT_PLAN,()=>f.apply(this,a)):f.apply(this,a); };
   for(const n of ["rtPaint","rtPick","rtUndo","rtJumpBk","rtPickBook","rtAct","rtChAct","rtResetAll","rtRestore"]) window[n]=W(n,window[n]);
   const o=window.rtOpen; window.rtOpen=function(j){ RT_PLAN=+j||0; if(RT_PLAN>0&&!plansAlso()[RT_PLAN-1]) RT_PLAN=0; RT_TAB=0; return RT_PLAN>0?withPlan(RT_PLAN,()=>o()):o(); }; }
-load().then(()=>{ ensurePlan(); ensureMs(); render(); try{ splashOff(); }catch(_){} setTimeout(checkUpdate,1500); setTimeout(newsCheck,1800); setTimeout(manualFirst,2200); setTimeout(streakBreakCheck,2600); });
+load().then(()=>{ ensurePlan(); ensureMs(); render(); try{ splashOff(); }catch(_){} setTimeout(checkUpdate,1500); setTimeout(newsCheck,1800); setTimeout(manualFirst,2200); setTimeout(streakBreakCheck,2600); setTimeout(cheerCheck,3500); });
