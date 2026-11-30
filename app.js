@@ -114,15 +114,32 @@ function deviceWipe(){ try{ Object.keys(localStorage).forEach(k=>{ if((k.startsW
 async function disconnect(){ if(isDirty()||PENDING||saveT){ if(!confirm("아직 구글 드라이브에 다 올라가지 않은 글이 있어요. 지금 끊으면 그 글은 사라집니다.\n\n먼저 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요. 그래도 끊을까요?")) return; }
   else if(!confirm("이 기기의 연결을 끊을까요?\n\n기록은 구글 드라이브에 그대로 남고, 이 기기에 남아 있던 글·사본·AI 대화는 모두 지웁니다.")) return;
   READY=false; clearTimeout(saveT); await deviceWipe(); location.reload(); }
+// 구글로 연결하기(2026-11-30 팀장님 「구글 연결을 쉽게」): 구글 로그인(이름·메일만) → 서버 connGoogle_이 주인 계정인지 구글에 물어 확인한 뒤 연결 정보(주소·열쇠)를 줌 → 이 기기에 저장하고 다시 엶
+// OAuth 클라이언트는 공개판과 같은 것(GCONN_CLIENT) — 구글 클라우드 「seojae-open web」의 JavaScript 원본에 https://4gospel.github.io 가 있어야 함
+const GCONN_CLIENT="884999660293-18mjgfa18kgssch4q74j60qrer50a06v.apps.googleusercontent.com", GCONN_EXEC="https://script.google.com/macros/s/AKfycbzaT7WO63MvyMPUa-lfbxohEw37F-xpMzTFvYYuisT0XmvTFhUJLMXQ0FxV1vu2UyyHfA/exec";
+function gconnGis(){ return new Promise((ok,no)=>{ if(window.google?.accounts?.oauth2) return ok(); const sc=document.createElement("script"); sc.src="https://accounts.google.com/gsi/client"; sc.async=true; sc.onload=()=>ok(); sc.onerror=()=>no(new Error("구글 로그인 창을 불러오지 못했습니다 — 인터넷 연결을 확인해 주세요")); document.head.appendChild(sc); }); }
+async function connGoogle(){ const b=$(".gconnbtn"); const busy=on=>{ if(b){ b.disabled=on; b.lastChild.textContent=on?"구글에 확인하는 중…":"구글로 연결하기"; } };
+  try{ busy(true); await gconnGis(); }catch(e){ busy(false); return toast(e.message); }
+  const tc=google.accounts.oauth2.initTokenClient({client_id:GCONN_CLIENT,scope:"openid email",prompt:"select_account",
+    callback:async t=>{ if(!t||t.error||!t.access_token){ busy(false); return toast("구글 로그인이 끝나지 않았습니다"+(t?.error?` (${t.error})`:"")); }
+      try{ const r=await fetch(GCONN_EXEC,{method:"POST",body:JSON.stringify({fn:"connGoogle",args:[{tok:t.access_token}]})}); const j=await r.json();
+        if(!j.ok) throw new Error(j.error||"연결하지 못했습니다"); const c=j.result; if(!validConn(c)) throw new Error("서버가 알아볼 수 없는 연결 정보를 보냈습니다");
+        try{ google.accounts.oauth2.revoke(t.access_token,()=>{}); }catch(_){}   // 로그인 표는 확인에만 쓰고 바로 거둠
+        localStorage.setItem(CONN_KEY,JSON.stringify({u:c.u,k:c.k})); toast("구글 계정으로 연결했습니다"); setTimeout(()=>location.reload(),400); }
+      catch(e){ busy(false); toast(e.message); } },
+    error_callback:e=>{ busy(false); toast(e?.type==="popup_closed"?"구글 로그인 창을 닫았습니다":"구글 로그인 창을 열지 못했습니다 — 팝업을 허용해 주세요"); }});
+  tc.requestAccessToken(); }
 function connectView(){
   return `<section class="sheet tape" style="max-width:640px;margin:20px auto">
     <p class="label">${AUTH_FAIL?"다시 연결해 주세요":"이 기기를 아침 서재에 연결하기"}</p>
     <p class="sub">${AUTH_FAIL?"열쇠가 바뀌었거나 맞지 않습니다. 아래 방법으로 이 기기를 다시 연결해 주세요.":"처음 한 번만 하면 됩니다. 다음부터는 바로 열립니다."}</p>
+    <div class="gconn"><button type="button" class="btn ink gconnbtn" onclick="connGoogle()"><span class="gconng" aria-hidden="true">G</span>구글로 연결하기</button><p class="hint">아침 서재 주인 구글 계정으로 로그인하면 바로 이어집니다.</p></div>
+    <details class="more"><summary>다른 방법으로 연결하기</summary>
     <ol class="steps sub">
       <li><b>이미 쓰는 기기(휴대폰·컴퓨터)가 있으면</b>: 그 기기에서 설정(톱니) → 「다른 기기 연결」의 QR을 이 기기 카메라로 찍거나, 「연결 링크 복사」로 복사한 링크를 아래 칸에 붙여 넣습니다.</li>
       <li><b>완전히 처음이면</b>: 아침 서재를 설치할 때 받은 <b>구글 서버(웹 앱) 주소</b>를 엽니다. 그 화면은 <b>딱 한 번만</b> 「이 기기 연결하기」 단추를 보여 주니, 열기 전에 이 기기에서 열 준비를 하세요. (이미 열어 버렸다면 앱스 스크립트 편집기에서 resetKey 를 한 번 ▶ 실행한 뒤 다시 엽니다)</li>
     </ol>
-    <div class="row"><input id="ccode" placeholder="연결 링크 또는 연결 코드" style="flex:1"><button class="btn ink" onclick="connectWith($('#ccode').value)">연결</button></div>
+    <div class="row"><input id="ccode" placeholder="연결 링크 또는 연결 코드" style="flex:1"><button class="btn" onclick="connectWith($('#ccode').value)">연결</button></div></details>
   </section>`;
 }
 const ROUTES={"/api/notion/sync":"notionSync","/api/notion/note":"notionNote","/api/notion/book":"notionBook","/api/notion/trash":"notionTrash","/api/reminder":"setReminder","/api/config":"setConfig"};
