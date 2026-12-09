@@ -3331,3 +3331,8 @@ html.pomo-quiet .qkfab{opacity:0;pointer-events:none}
 @media (hover:hover){:root[data-theme="light"] .lsp:hover{box-shadow:-1px 0 0 rgba(90,60,25,.22),0 8px 10px -6px rgba(90,60,25,.45)}}
 :root[data-theme="light"] .lsp:focus-visible{outline-color:#a8794c}
 :root[data-theme="light"] .lsp.on{box-shadow:0 0 0 2px #a8794c,0 12px 14px -6px rgba(90,60,25,.45)}
+
+/* 좁은 머리 줄(2026-12-09, 폴드 접은 화면 344px) — 음악 단추 둘이 더해져 「이어진 날」 칩이 「아침 서재」 이름을 덮던 것: 칩은 남은 칸 안에서 말줄임 */
+body>header .stkcol{min-width:0;overflow:hidden}
+body>header #streak{min-width:0;max-width:100%}
+body>header #streak>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

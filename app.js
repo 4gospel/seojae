@@ -9424,7 +9424,7 @@ load().then(()=>{ ensurePlan(); ensureMs(); render(); try{ splashOff(); }catch(_
    소리 파일은 아침 서재 알림 일꾼 SJ_GW+"/bgm"(D1에 조각 — 수신록 D1에서 복사, 공개 저장소에 두지 않음). 키우고 줄이는 것은 Web Audio(아이폰은 audio.volume이 안 먹음)
    브라우저는 사람이 화면을 한 번 누르기 전엔 소리를 막으니 막히면 첫 누름에(bgmArm). 머리 줄 ▶로 멈추면 이번에 연 동안만 — 다시 열면 늘 다시 흐름
    다른 소리(말씀 듣기·찬송가·CCM·해설 영상)가 나는 동안과 집중 시간 방해금지 동안은 잠시 멈췄다가(bgmHold) 끝나면 다시 서서히
-   곡 = CCM(찬양 피아노) → 첼로 → 피아노, 머리 줄 악기 단추 bgmPick로 바꿈 · 고른 곡만 반복 · 듣던 자리는 곡마다(공개판은 음원 사용권 확인 뒤에) */
+   곡 = CCM(찬양 피아노) → 첼로 → 피아노, 머리 줄 악기 단추 bgmPick로 바꿈 · 고른 곡만 반복 · 듣던 자리는 곡마다(공개판도 — 2026-12-09 팀장님 「배경음악은 사용해도 괜찮아」) */
 const BGM_TRACKS=[3,2,1], BGM_NAME=["CCM","첼로","피아노"], BGM_ICO=["🎹","🎻","🎹"], BGM_TK="seojae.bgmTrack";
 let BGM_TI=0, BGM_SEEK=0;
 const bgmTo=n=>n+(/[A-Za-z]$/.test(n)?"으로":jp(n,"으로","로"));   // 「CCM으로」(영문 이름은 「으로」)
