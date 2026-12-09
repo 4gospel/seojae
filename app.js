@@ -407,7 +407,7 @@ async function pushSave(){
 
 // ───────── 새 버전 자동 새로 고침 ─────────
 // 올릴 때마다 version.json 의 번호가 바뀝니다. 앱이 열릴 때·다시 화면에 올라올 때·5분마다 확인해서,
-// 쓰는 중인 글이 없고 저장이 끝났을 때 새 버전으로 새로 고칩니다.
+// 쓰는 중이어도 글을 간직한 뒤 새 버전으로 새로 고칩니다(아래 tryReload).
 // (판 번호 APP_BUILD·APP_VER 는 index.html 에 — 2026-11-18 앱 파일 나누기)
 let NEW_BUILD=null, UPDATE_NOTICED=false;
 async function checkUpdate(){
@@ -425,18 +425,28 @@ function writingUnsaved(){
   const w=editId&&S.writings.find(x=>x.id===editId);
   return w?(w.body!==body||(w.title||"")!==title.trim()||(sum!=null&&(w.summary||"")!==sum.trim())):!!((body.trim()&&body!==$("#wbody")?.defaultValue)||title.trim());
 }
-function tryReload(){
-  if(!NEW_BUILD) return;
-  if(writingUnsaved()){                                    // 쓰는 중이면 간직한 뒤로 미룹니다
-    if(!UPDATE_NOTICED){ UPDATE_NOTICED=true; toast("새 버전이 나왔습니다. 지금 쓰는 글을 간직하면 자동으로 새로 고칩니다"); }
-    return;
-  }
-  if(tab==="write"||READVIEW||$(".bookview")){                // 글을 열어 두었거나 읽기(강단) 모드·책 미리보기 중이면, 그 화면을 나갈 때까지 미룹니다 (주일 강단에서 화면이 바뀌지 않게)
-    if(!UPDATE_NOTICED){ UPDATE_NOTICED=true; toast("새 버전이 나왔습니다. 글 화면을 나가면 새로 고칩니다"); }
-    return;
-  }
-  if(saveT||SAVING||PENDING||SYNCING) return setTimeout(tryReload,1500);   // 저장·노션 보내기가 끝날 때까지 기다립니다
-  try{ if(sessionStorage.getItem("seojae.reloadedFor")===NEW_BUILD) return; sessionStorage.setItem("seojae.reloadedFor",NEW_BUILD); }catch(_){}
+// 2026-12-09 팀장님 「새 판이 올라가면 강제로 리프레쉬」(수신록과 같은 방식): 쓰는 중이어도 기다리지 않음 — 손가락이 멈추면(4초)
+// 쓰던 글을 간직·임시 보관하고 저장이 끝나면(최대 10초) 이 기기에 둔 앱 파일(캐시)을 지우고 새 판으로 다시 엶.
+// 강단 읽기 화면(READVIEW)만 그 화면을 나갈 때까지 미룸(설교 중 화면이 바뀌지 않게). 같은 판으로 세 번까지만.
+let RELOADING=false, LAST_INPUT=0;
+addEventListener("input",()=>{ LAST_INPUT=Date.now(); },true);
+addEventListener("keydown",()=>{ LAST_INPUT=Date.now(); },true);
+async function tryReload(){
+  if(!NEW_BUILD||RELOADING) return;
+  if(READVIEW){ if(!UPDATE_NOTICED){ UPDATE_NOTICED=true; toast("새 판이 나왔어요. 읽기 화면을 나가면 새로 고쳐요"); } return setTimeout(tryReload,5000); }
+  if(Date.now()-LAST_INPUT<4000) return setTimeout(tryReload,1500);   // 글자를 치는 중이면 손이 멈출 때까지만
+  let n=0; const GK="seojae.reloadedFor";
+  try{ const g=JSON.parse(sessionStorage.getItem(GK)||"{}"); if(g.b===NEW_BUILD) n=g.n|0; }catch(_){}
+  if(n>=3) return;
+  RELOADING=true;
+  try{ nmAuto(); }catch(_){} try{ if(SCRIV_EDIT&&$("#scta")) scrivAuto(true); }catch(_){} try{ autoKeepNow(); }catch(_){}
+  try{ saveDraft(); draftCloud(); }catch(_){} try{ flushSave(); }catch(_){}
+  try{ bgmSavePos(); }catch(_){}
+  toast("새 판이 나와 다시 열어요 — 쓰던 글은 간직했어요");
+  const t0=Date.now(); while((saveT||SAVING||PENDING||SYNCING)&&Date.now()-t0<10000) await new Promise(r=>setTimeout(r,400));
+  try{ sessionStorage.setItem(GK,JSON.stringify({b:NEW_BUILD,n:n+1})); }catch(_){}
+  try{ if(window.caches) for(const k of await caches.keys()) if(/^seojae-v\d/.test(k)) await caches.delete(k); }catch(_){}   // 옛 앱 파일을 남기지 않음
+  try{ const rg=await navigator.serviceWorker?.getRegistration(); if(rg) await Promise.race([rg.update(),new Promise(r=>setTimeout(r,1500))]); }catch(_){}
   location.replace(location.pathname+"?v="+NEW_BUILD);    // ?v= 를 붙여 예전 화면이 남아 있지 않게
 }
 if(/[?&]v=/.test(location.search)) history.replaceState(null,"",location.pathname+location.hash);
@@ -447,8 +457,8 @@ document.addEventListener("visibilitychange",()=>{
 });
 addEventListener("online",()=>{ SYNC_AT=0; SYNC_PUSH=0; syncCheck(); });
 addEventListener("pagehide",()=>{ try{ nmAuto(); }catch(_){} autoKeepNow(); saveDraft(); draftCloud(); flushSave(); });
-addEventListener("beforeunload",e=>{ if(writingUnsaved()){ saveDraft(); e.preventDefault(); e.returnValue=""; } });
-setInterval(checkUpdate,5*60*1000);
+addEventListener("beforeunload",e=>{ if(RELOADING) return; if(writingUnsaved()){ saveDraft(); e.preventDefault(); e.returnValue=""; } });
+setInterval(checkUpdate,2*60*1000);   // 2026-12-09 5분 → 2분
 
 // ───────── 다른 기기 기록 저절로 받기 (2026-11-06) ─────────
 // 화면을 내렸다 올릴 때만 물으면, 창을 켜 둔 컴퓨터는 다른 기기의 글을 영영 받지 못함 → 켜 둔 동안 판 번호만 가볍게 물어 다르면 받습니다.
@@ -1000,7 +1010,8 @@ const NEWS=[
   ["⏱", "집중 시간이 더 똑똑해졌어요", "오늘 화면 오른쪽 위 시계를 누르면 작은 창에서 15·25·45·50분을 고르고, 「무엇에 집중할까요?」에서 오늘의 묵상·읽는 책·쓰는 원고를 골라 시작해요. 시작하면 맨 위에 작은 입체 시계가 떠요.", ""],
   ["🔕", "집중하는 동안은 방해금지", "집중을 시작하면 배경 음악과 새 소식 같은 창이 잠시 멈추고, 화면도 꺼지지 않아요. 휴대폰 자체의 방해 금지를 켜는 법은 처음 한 번 알려 드려요.", ""],
   ["🗃", "맨 위가 가벼워졌어요", "글씨 크기는 설정 → 화면 꾸미기 「보기 크기」에서, 서랍은 「글방」 홈의 「내 원고」 줄 오른쪽 「서랍」 단추에서 열어요. 컴퓨터는 위 메뉴의 「서랍」 그대로예요.", ""],
-  ["📚","책장을 가볍게","책장 화면이 짙은 갈색 대신 옅은 참나무와 종이빛 뒤판으로 바뀌어 한결 밝아졌어요. 책등과 선반 모양은 그대로예요(어두운 화면은 예전 그대로).",""]]},
+  ["📚","책장을 가볍게","책장 화면이 짙은 갈색 대신 옅은 참나무와 종이빛 뒤판으로 바뀌어 한결 밝아졌어요. 책등과 선반 모양은 그대로예요(어두운 화면은 예전 그대로).",""],
+  ["🔄","새 판은 저절로 바로","새 판이 나오면 쓰던 글을 먼저 간직하고 앱이 저절로 다시 열려요. 글을 쓰는 중이면 손을 멈춘 뒤에 열리니 마음 놓고 쓰셔도 돼요.",""]]},
  {id:"2026-11-30z",date:"2026년 11월 30일",title:"묵상이 더 편해졌어요",items:[
   ["🎬","그날 해설 영상을 앱 안에서","매일성경 「🎧 해설 듣기」, 생명의 삶 「🎬 해설 영상」을 누르면 유튜브에 올라온 그날 해설이 앱 안 작은 창에서 나와요. 영상 아래 「보통」·「크게」로 키워 볼 수 있어요.",""],
   ["⚡","길잡이와 해설이 바로","묵상 화면에 들어오면 그날 묵상 길잡이와 해설 영상을 미리 받아 두어, 누르자마자 바로 열려요.",""],
