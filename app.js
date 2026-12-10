@@ -3371,7 +3371,7 @@ drawer(){
 },
 settings(){ const g=setGroups(), need=g.flatMap(x=>x.rows).filter(r=>r.st==="need"&&r.body);
   return `<div class="setpage"><div class="sethead"><h2>설정</h2><span class="spacer"></span>${need.length?`<a href="#" class="setneed" onclick="setJump('${need[0].k}');return false">설정 필요 ${need.length}곳 →</a>`:""}<button class="setall" onclick="setAll()">${g.flatMap(x=>x.rows).filter(r=>r.body).some(r=>!(r.k in SET_OPEN?SET_OPEN[r.k]:r.st==="need"))?"모두 펼치기":"모두 접기"}</button></div>
-  <div class="setkeys"><p class="setkt">중요한 설정</p>${hamBand()}${pushBand()}</div>
+  <div class="setkeys"><p class="setkt">중요한 설정</p>${hamBand()}${pushBand()}${bgmBand()}</div>
   <div class="setlay"><nav class="setnav" aria-label="설정 갈래">${g.map(x=>`<a href="#setg-${x.id}" data-g="${x.id}" style="--acc:${x.acc}" onclick="setGo('${x.id}');return false"><span>${x.ic}</span>${x.t}</a>`).join("")}</nav>
   <div class="setlist">${g.map(x=>{ const rows=x.rows.map(r=>setItem(r)).join(""); return rows?`<section class="setgrp" id="setg-${x.id}" style="--acc:${x.acc}"><h3>${x.t}</h3><div class="setpanel">${rows}</div></section>`:""; }).join("")}</div></div></div>`;
 }
@@ -9789,7 +9789,15 @@ const BGM_V="1", BGM_PK="seojae.bgmPos", BGM_VOL=0.55, BGM_FADE=4;
 let BGM=null, BGM_AC=null, BGM_G=null, BGM_PLAY=false, BGM_BUSY=false, BGM_WAIT=false, BGM_T=0;
 const BGM_HOLD=new Set();
 // 2026-12-08 팀장님 「끄고 닫았다 다시 열어도 무조건 음악이」 → 멈춤은 이번에 연 동안만(BGM_OFF), 이 기기에 남기지 않음
-let BGM_OFF=false;
+// 앱을 열 때 음악(2026-12-10 팀장님 「실행할 때 음악 재생 끄기를 설정 상단에」): 이 기기에만, 처음 값은 켬. 꺼 두어도 맨 위 ▶로는 들을 수 있음
+const BGM_AUTO="seojae.bgmAuto";
+const bgmAuto=()=>{ try{ return localStorage.getItem(BGM_AUTO)!=="off"; }catch(_){ return true; } };
+let BGM_OFF=!bgmAuto();
+function bgmAutoSet(on){ try{ on?localStorage.removeItem(BGM_AUTO):localStorage.setItem(BGM_AUTO,"off"); }catch(_){}
+  if(!on){ BGM_OFF=true; BGM_HOLD.clear(); bgmStop(); }
+  toast(on?"다음에 열 때부터 음악이 흘러요":"이제 열어도 음악이 저절로 나오지 않아요"); renderSettingsKeep(); }
+function bgmBand(){ const on=bgmAuto();
+  return `<div class="nickband bgmband"><span class="nbic" aria-hidden="true">🎵</span><div class="nbtx"><small>앱을 열 때 음악</small><b>${on?"저절로 흘러요":"꺼 두었어요"}</b></div><button type="button" class="bgmsw${on?" on":""}" role="switch" aria-checked="${on}" aria-label="앱을 열 때 음악 재생" title="이 기기에서 앱을 열 때 음악을 저절로 틀지 정해요" onclick="bgmAutoSet(${!on})"><em>${on?"켬":"끔"}</em><span class="sw"><i></i></span></button></div>`; }
 const bgmWant=()=>!BGM_OFF;
 function bgmSrc(ti){ const t=BGM_TRACKS[ti||0]||1; return SJ_GW+"/bgm?v="+BGM_V+(t>1?"&t="+t:""); }
 function bgmPosAll(){ let o=null; try{ o=JSON.parse(localStorage.getItem(BGM_PK)||"null"); }catch(_){}
@@ -9836,7 +9844,7 @@ function bgmStop(sec){
 function bgmArm(){
   if(BGM_WAIT) return; BGM_WAIT=true; const ev=["click","keydown","touchend","pointerup"];
   const off=()=>ev.forEach(k=>removeEventListener(k,go,true));
-  const go=e=>{ if(e?.target?.closest?.("#bgmbtn,#bgmpick,#bgmhint")){ off(); BGM_WAIT=false; return; } off(); BGM_WAIT=false;
+  const go=e=>{ if(e?.target?.closest?.("#bgmbtn,#bgmpick,#bgmhint,.bgmsw")){ off(); BGM_WAIT=false; return; } off(); BGM_WAIT=false;
     if(bgmWant()&&!BGM_PLAY&&!BGM_HOLD.size) bgmPlay().then(ok=>{ if(!ok&&!BGM_PLAY&&bgmWant()) bgmArm(); }); };
   ev.forEach(k=>addEventListener(k,go,true));
 }
@@ -9882,7 +9890,7 @@ function bgmPaint(flip){ const k=$("#bgmpick"); if(k){ const t=BGM?BGM_TI:bgmTra
   ["pause","ended"].forEach(k=>document.addEventListener(k,e=>{ const t=e.target; if(t!==BGM&&t instanceof HTMLMediaElement) bgmHold(t,false); },true));
   addEventListener("pagehide",bgmSavePos);
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) bgmSavePos(); else if(BGM_PLAY&&BGM_AC&&BGM_AC.state!=="running") BGM_AC.resume().catch(()=>{}); });
-  setTimeout(bgmHintShow,3200);
+  setTimeout(()=>{ if(bgmAuto()) bgmHintShow(); },3200);
   setTimeout(()=>{ bgmPaint(); if(bgmWant()&&bgmSrc()) bgmPlay().then(ok=>{ if(!ok&&!BGM_PLAY) bgmArm(); }); },700);
 }
 
