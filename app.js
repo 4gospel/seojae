@@ -1008,10 +1008,10 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // ───────── 새 소식 (2026-10-31 팀장님: 「앞으로 개선되는 내용은 처음 앱을 열 때 팝업으로」) — 공개판과 같은 틀 ─────────
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae.newsSeen)
 const NEWS=[
- {id:"2026-12-10d",date:"2026년 12월 10일",title:"‘함께’와 묵상 틀",items:[
+ {id:"2026-12-10e",date:"2026년 12월 10일",title:"‘함께’와 묵상 틀",items:[
   ["📚","읽는 책이 세 프로그램에서 이어져요","아침 서재·범용 아침 서재·수신록 어디에서 쪽수를 적어도 나머지 두 곳에 따라와요. 세 곳 「함께」에도 보이고, 한 곳에서 「비밀책」을 체크하면 모두에서 빠져요.","밑줄·독후감은 적은 곳에만 남아요"],
   ["📝","묵상에 간략한 틀","묵상 화면의 「틀 넣기 ▾」에서 「간략한 틀」을 누르면 말씀·하나님·응답·기도·설교 씨앗 다섯 칸이 들어와요. 새 묵상을 늘 이 틀로 시작하게 정할 수도 있어요.",""],
-  ["🌿","새 메뉴 「함께」","공개판을 쓰시는 분들과 묵상·읽고 있는 책을 나누는 자리예요. 여기서 나눈 것은 공개판 「함께」에도 보이고, 공개판에서 나눈 것도 여기서 보여요. 글은 한 줄씩 보이고 누르면 펼쳐져요. 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
+  ["🌿","새 메뉴 「함께」","공개판을 쓰시는 분들과 묵상·읽고 있는 책을 나누는 자리예요. 여기서 나눈 것은 공개판 「함께」에도 보이고, 공개판에서 나눈 것도 여기서 보여요. 글은 한 줄씩 보이고 누르면 펼쳐져요. 글 아래 「좋아요」·「공감해요」로 마음을 남길 수 있어요. 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
   ["✍️","새 묵상은 함께 나누기로 시작","앞으로 쓰는 묵상은 봉인이나 「간직」을 누르면 ‘함께’에 나눠져요. 나만 볼 글은 「🔒 비밀글」을 체크하세요. 예전에 쓴 묵상은 비밀로 두었고, 「함께 → 내 묵상 나누기」에서 골라 나눌 수 있어요.","⌘S와 저절로 간직될 때는 나눠지지 않아요"],
   ["📖","책은 꽂기만 하면","책장에 책을 꽂으면 ‘함께’에 표지와 제목, 읽은 분량이 바로 보여요. 나만 볼 책은 책 정보의 「🔒 비밀책」을 체크하세요. 다른 분의 책은 「＋ 내 책장에 꽂기」로 바로 가져와요.","독후감·밑줄은 나가지 않아요"],
   ["⚙️","별명은 설정 맨 위에서","별명은 저절로 지어 두었어요. 설정 맨 위 「별명 바꾸기」에서 바꿀 수 있어요.",""]]},
@@ -9474,7 +9474,7 @@ function ensurePlan(){
 const HAM_PUB=typeof PUB!=="undefined"&&!!PUB, HAM_K=HAM_PUB?"seojae-open.ham":"seojae.ham", HAM_LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
 const HAM_URL=HAM_LOCAL?location.origin+"/tg":SJ_GW;
 const hamLs=(k,v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem(HAM_K+k)||"null"); if(v===null) localStorage.removeItem(HAM_K+k); else localStorage.setItem(HAM_K+k,JSON.stringify(v)); }catch(_){} return null; };
-const HAM_RX={med:[["heart","🤍","마음이 닿았어요"],["amen","🌿","아멘"],["pray","🙏","함께 기도할게요"]],book:[["heart","🤍","마음이 닿았어요"],["want","📖","나도 읽고 싶어요"]]};
+const HAM_RX={med:[["like","👍","좋아요"],["heart","🧡","공감해요"],["amen","🌿","아멘"],["pray","🙏","함께 기도할게요"]],book:[["like","👍","좋아요"],["heart","🧡","공감해요"],["want","📖","나도 읽고 싶어요"]]};
 const HAM_ADJ=["고요한","잔잔한","따뜻한","맑은","포근한","다정한","은은한","소박한","푸른","환한","느긋한","싱그러운","반가운","넉넉한","해맑은","산뜻한"];
 const HAM_NOUN=["시냇물","올리브나무","새벽별","등불","참새","옹달샘","오솔길","겨자씨","밀알","들꽃","포도나무","종달새","돌담길","햇살","나룻배","백합","무화과","솔바람","달빛","아침 이슬"];
 const hamPick=L=>L[Math.floor(Math.random()*L.length)], hamRandNick=()=>hamPick(HAM_ADJ)+" "+hamPick(HAM_NOUN);
@@ -9608,7 +9608,7 @@ const hamFind=pid=>[...hamCache().med.posts,...hamCache().book.posts,...(HAM.min
 const hamAdm=()=>HAM_PUB?typeof isAdmin==="function"&&isAdmin():true;
 function hamMenu(p){ return `<details class="ham-dots"><summary aria-label="더 보기" title="더 보기">⋯</summary><div>${p.mine?`${p.kind==="med"&&S.writings.some(w=>w.id===p.wid)?`<button type="button" onclick="go('write',{edit:'${esc(p.wid)}'})">내 글 열기</button>`:""}<button type="button" data-ham="sec">🔒 비밀글로 바꾸기</button>`:`<button type="button" data-ham="report">불편한 글 알리기</button>`}${hamAdm()?`<button type="button" data-ham="hide">가리기(관리자)</button>`:""}</div></details>`; }
 function hamFoot(p){ const R=HAM_RX[p.kind]||HAM_RX.med, n=(p.says||[]).length, op=HAM.say===p.pid;
-  return (p.mine?(p.re?.length?`<p class="ham-got">누군가 마음을 두고 갔어요 — ${R.filter(([k])=>p.re.includes(k)).map(([,i,t])=>`${i} <b>${t}</b>`).join(" · ")}</p>`:""):`<div class="ham-rx">${R.map(([k,i,t])=>`<button type="button" class="${p.my?.includes(k)?"on":""}" aria-pressed="${!!p.my?.includes(k)}" data-rx="${k}" title="${t}"><span aria-hidden="true">${i}</span>${t}</button>`).join("")}</div>`)
+  return (p.mine?(p.re?.length?`<p class="ham-got">누군가 마음을 두고 갔어요 — ${R.filter(([k])=>p.re.includes(k)).map(([,i,t])=>`${i} <b>${t}</b>`).join(" · ")}</p>`:""):"")+`<div class="ham-rx">${R.filter(([k])=>!p.mine||k!=="pray"&&k!=="want").map(([k,i,t])=>`<button type="button" class="${p.my?.includes(k)?"on":""}" aria-pressed="${!!p.my?.includes(k)}" data-rx="${k}" title="${t}"><span aria-hidden="true">${i}</span>${t}</button>`).join("")}</div>`
     +`<button type="button" class="ham-sayb ${n?"has":""}" data-ham="say" aria-expanded="${op}">${op?"접기":n?"💬 남겨진 한마디":"💬 한마디 건네기"}</button>`
     +(op?`<div class="ham-says">${(p.says||[]).map(c=>`<div class="ham-say">${hamAv(c.nick,"sm")}<div><b>${esc(c.nick)}</b>${c.by?`<i>글쓴이</i>`:""}<small>${esc(hamWhen(c.at))}</small>${c.mine||p.mine?`<button type="button" class="linkbtn" data-unsay="${esc(c.cid)}">거두기</button>`:`<button type="button" class="linkbtn" data-sayrep="${esc(c.cid)}">알리기</button>`}<p>${esc(c.text).replace(/\n/g,"<br>")}</p></div></div>`).join("")}<form data-hamsay><input maxlength="300" placeholder="따뜻한 한마디, 짧아도 좋아요" aria-label="한마디" enterkeyhint="send"><button class="btn small ink">건네기</button></form></div>`:""); }
 // 묵상은 한 줄로 — 별명·묵상지 배지·본문·제목이 한 줄에, 누르면 그 아래로 글이 펼쳐짐(2026-12-10 팀장님 「배너가 너무 커, 한 줄로 깔끔하게」)
