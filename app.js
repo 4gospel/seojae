@@ -22,9 +22,13 @@ const ICO=(()=>{ const w=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="t
 // ───────── 기본 자료 ─────────
 const BIBLE=[["창세기",50],["출애굽기",40],["레위기",27],["민수기",36],["신명기",34],["여호수아",24],["사사기",21],["룻기",4],["사무엘상",31],["사무엘하",24],["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36],["에스라",10],["느헤미야",13],["에스더",10],["욥기",42],["시편",150],["잠언",31],["전도서",12],["아가",8],["이사야",66],["예레미야",52],["예레미야애가",5],["에스겔",48],["다니엘",12],["호세아",14],["요엘",3],["아모스",9],["오바댜",1],["요나",4],["미가",7],["나훔",3],["하박국",3],["스바냐",3],["학개",2],["스가랴",14],["말라기",4],["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21],["사도행전",28],["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],["베드로전서",5],["베드로후서",3],["요한1서",5],["요한2서",1],["요한3서",1],["유다서",1],["요한계시록",22]];
 const SERMON="중심 메시지(한 문장): \n\n■ 본문 주해 — 처음 독자에게 이 말씀은 무엇이었나\n\n■ 신학 — 하나님은 어떤 분이시고, 복음은 어디에 있나\n\n■ 서론 — 듣는 이의 삶에서 시작하기\n\n■ 1대지\n\n■ 2대지\n\n■ 3대지\n\n■ 적용 — 오늘 우리 교회, 이번 주의 한 걸음\n\n■ 결론과 결단\n";
+// 묵상 틀 두 가지(2026-12-10 팀장님 「개인 아침 서재에도 간략한 틀을」): 간략한 틀(공개판 「짧게」와 같은 네 칸 + 설교 씨앗) · 자세한 틀(예전부터 쓰던 일곱 칸 — 글자를 바꾸지 말 것, 예전 글의 「틀 빼기」가 이 줄로 알아봄)
+const QT_SHORT="■ 말씀 — 마음에 머문 한 구절 (몇 절인지도)\n\n■ 하나님 — 이 말씀에서 하나님은 무엇을 하시나요?\n\n■ 응답 — 받은 은혜 앞에서 오늘 나의 한 걸음\n\n■ 기도 — 받은 말씀을 한 줄로, 떠오르는 한 사람의 이름도 함께\n\n■ 설교 씨앗 — 설교로 이어질 한 줄\n";
+const QT_SLOW="■ 본문 — 마음에 머문 구절\n\n■ 관찰 — 무엇이 쓰여 있는가\n\n■ 하나님은 어떤 분이신가\n\n■ 해석 — 처음 독자에게 무슨 뜻이었나, 그리스도와 복음으로 어떻게 이어지나\n\n■ 적용 — 오늘 나의 삶에서\n\n■ 기도\n\n■ 설교 씨앗 — 언젠가 전하고 싶은 한 줄\n";
+const qtMode=()=>{ let v=null; try{ v=S?.settings?.qtTpl; }catch(_){} return v==="slow"||v==="short"?v:"none"; };   // 새 묵상을 시작할 때: none(빈 종이, 기본) · short · slow — 기록 파일 설정 qtTpl이라 모든 기기에 같게
 const TYPES={
   bible:{   // 묵상 탭은 두 가지만: 묵상 · 설교초안 (주일·새벽 설교는 노션의 설교초안을 바탕으로 설교작성 프로젝트에서 씁니다). 옛 종류는 LEGACY_TYPES
-    "묵상":"■ 본문 — 마음에 머문 구절\n\n■ 관찰 — 무엇이 쓰여 있는가\n\n■ 하나님은 어떤 분이신가\n\n■ 해석 — 처음 독자에게 무슨 뜻이었나, 그리스도와 복음으로 어떻게 이어지나\n\n■ 적용 — 오늘 나의 삶에서\n\n■ 기도\n\n■ 설교 씨앗 — 언젠가 전하고 싶은 한 줄\n",
+    get "묵상"(){ return qtMode()==="slow"?QT_SLOW:QT_SHORT; },   // 「틀 넣기」의 기본은 간략한 틀
     "설교초안":"■ 중심 메시지 (한 문장)\n\n■ 본문의 흐름 — 앞뒤 문맥과 구조\n\n■ 본문에서 붙잡은 것\n\n■ 듣는 이 — 누구에게, 어떤 마음으로\n\n■ 뼈대 메모 — 대지 후보\n\n■ 예화·자료 후보\n\n■ 적용 후보 — 이번 주의 한 걸음\n\n■ 결단·초청 (한 문장)\n\n■ 더 살펴볼 것 (원어·배경·주석)\n"},
   book:{
     "자기계발 글":"■ 오늘의 한 문장\n\n■ 장면 하나 — 내가 겪은 일 (가정·목회·일)\n\n■ 이 문장이 그 장면에 말해 준 것\n\n■ 독자에게 건네는 통찰\n\n■ 오늘 바로 해볼 한 가지\n",
@@ -1004,7 +1008,8 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // ───────── 새 소식 (2026-10-31 팀장님: 「앞으로 개선되는 내용은 처음 앱을 열 때 팝업으로」) — 공개판과 같은 틀 ─────────
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae.newsSeen)
 const NEWS=[
- {id:"2026-12-10",date:"2026년 12월 10일",title:"공개판과 함께 쓰는 ‘함께’",items:[
+ {id:"2026-12-10b",date:"2026년 12월 10일",title:"‘함께’와 묵상 틀",items:[
+  ["📝","묵상에 간략한 틀","묵상 화면의 「틀 넣기 ▾」에서 「간략한 틀」을 누르면 말씀·하나님·응답·기도·설교 씨앗 다섯 칸이 들어와요. 새 묵상을 늘 이 틀로 시작하게 정할 수도 있어요.",""],
   ["🌿","새 메뉴 「함께」","공개판을 쓰시는 분들과 묵상·읽고 있는 책을 나누는 자리예요. 여기서 나눈 것은 공개판 「함께」에도 보이고, 공개판에서 나눈 것도 여기서 보여요. 글은 누르면 펼쳐지고, 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
   ["✍️","새 묵상은 함께 나누기로 시작","앞으로 쓰는 묵상은 봉인이나 「간직」을 누르면 ‘함께’에 나눠져요. 나만 볼 글은 「🔒 비밀글」을 체크하세요. 예전에 쓴 묵상은 비밀로 두었고, 「함께 → 내 묵상 나누기」에서 골라 나눌 수 있어요.","⌘S와 저절로 간직될 때는 나눠지지 않아요"],
   ["📖","읽고 있는 책은 저절로","책장의 읽는 중인 책이 표지와 제목으로 보여요. 책마다 「비밀」을 체크하면 빠져요. 쪽수·독후감·밑줄은 나가지 않아요.",""],
@@ -3181,7 +3186,7 @@ write0(){
   const dtype=w?.type||(fw?"설교초안":NEW_TYPE||null);
   const defBook=w?w.bookId:(fn?.bookId??(SEL_MS?null:S.settings.currentBook)), defPage=w?.page??fn?.page??"";   // 원고 꼭지는 「지금 읽는 책」을 저절로 고르지 않음 (참고 문헌에 쓰지 않은 책이 섞이지 않게)
   const hasMore=!!(w&&(w.summary||(w.topics||[]).length||(w.situations||[]).length||msOf(w).length));
-  const seed=fw?sermonSeed(fws):fn?`「${fn.text}」 (${noteSrc(fn)})\n${fn.thought?fn.thought+"\n":""}\n`:(NEW_TPL||"");
+  const seed=fw?sermonSeed(fws):fn?`「${fn.text}」 (${noteSrc(fn)})\n${fn.thought?fn.thought+"\n":""}\n`:(NEW_TPL||(!w&&track==="bible"&&(dtype||"묵상")==="묵상"&&qtMode()!=="none"?typeTpl("bible","묵상"):""));
   const types=Object.keys(TYPES[track]); if(dtype&&!types.includes(dtype)) types.push(dtype);   // 옛 종류의 글은 그 종류를 그대로 보여 줌
   const notes=S.notes.filter(n=>n.track===track).slice(-14).reverse();
   const ink=S.settings.ink, paper=S.settings.paper;
@@ -3197,14 +3202,14 @@ write0(){
       ?`<select id="wtype" hidden><option selected>${esc(dtype||"묵상")}</option></select>${dtype&&dtype!=="묵상"?`<span class="chip on" style="cursor:default">${esc(dtype)}</span>`:""}`
       :["novel","poem","paper"].includes(wMsNow(w)?.genre)?`<select id="wtype" hidden><option selected>${esc(dtype||"자유 글")}</option></select><span class="chip on" style="cursor:default">${esc(G(wMsNow(w)).n)}</span>`
       :`<select id="wtype" style="width:auto">${types.map(t=>`<option ${dtype===t?"selected":""}>${t}</option>`).join("")}</select>`}
-    <button class="btn small tplbtn" onclick="tplToggle()">${tplIn(w?.body??seed)?"틀 빼기":"틀 넣기"}</button>
+    ${track==="bible"&&(dtype||"묵상")==="묵상"?qtTplHtml():`<button class="btn small tplbtn" onclick="tplToggle()">${tplIn(w?.body??seed)?"틀 빼기":"틀 넣기"}</button>`}
     ${w&&w.track==="bible"&&w.type==="묵상"?`<button class="btn small ink" onclick="draftPick('${w.id}')" title="이 묵상(과 같은 본문의 다른 묵상)에서 씨앗을 이어받아 설교초안을 새로 씁니다. 묵상은 그대로 남습니다">${ICO.cross}설교초안 만들기</button>`:""}
     ${!w&&fws.length?`<span class="chip on" style="cursor:default">묵상 ${fws.length}편의 씨앗을 이어받은 초안</span>`:""}
     <span class="spacer"></span>
     ${histBtns()}
     <button class="btn small focusexit" onclick="toggleFocus()">집중 나가기</button>
     <details class="tgrp qx"><summary class="btn small">쓰기 ▾</summary><div class="tgmenu">
-      ${wTplNow().tpl?`<button class="btn small tplbtn" onclick="tplToggle();tgClose()">${tplIn(w?.body??seed)?"틀 빼기":"틀 넣기"}</button>`:""}${w&&cardKindOf(w)&&!cardKindOf(w).sermon?`<button class="btn small" onclick="tgClose();cardOpen()" title="한 문장·기능·겨냥할 자리… 초안 전에 글을 설계합니다">설계 카드</button>`:""}<button class="btn small" onclick="tgClose();altHere()" title="커서가 있는 문장(또는 고른 글)을 바꿔 쓴 후보 4개">✦ 다른 표현</button>${w&&wMs(w)&&!wMs(w).rule?`<button class="btn small" onclick="tgClose();pieceSplit()" title="커서가 있는 줄부터 새 글로 (■ 소제목 줄이면 그 이름이 새 글 제목)">✂ 커서에서 나누기</button><button class="btn small" onclick="tgClose();pieceMerge()" title="다음 글을 이 글 끝에 붙입니다">⊕ 다음 글과 합치기</button>`:""}${w&&cardKindOf(w)?`<button class="btn small" onclick="tgClose();vfOpen()" title="사실 주장을 출처와 대조합니다">검증표</button><button class="btn small" onclick="tgClose();ckOpen()" title="완성 전 점검 질문 10개">점검 10문항</button>`:""}
+      ${wTplNow().tpl&&!(track==="bible"&&(dtype||"묵상")==="묵상")?`<button class="btn small tplbtn" onclick="tplToggle();tgClose()">${tplIn(w?.body??seed)?"틀 빼기":"틀 넣기"}</button>`:""}${w&&cardKindOf(w)&&!cardKindOf(w).sermon?`<button class="btn small" onclick="tgClose();cardOpen()" title="한 문장·기능·겨냥할 자리… 초안 전에 글을 설계합니다">설계 카드</button>`:""}<button class="btn small" onclick="tgClose();altHere()" title="커서가 있는 문장(또는 고른 글)을 바꿔 쓴 후보 4개">✦ 다른 표현</button>${w&&wMs(w)&&!wMs(w).rule?`<button class="btn small" onclick="tgClose();pieceSplit()" title="커서가 있는 줄부터 새 글로 (■ 소제목 줄이면 그 이름이 새 글 제목)">✂ 커서에서 나누기</button><button class="btn small" onclick="tgClose();pieceMerge()" title="다음 글을 이 글 끝에 붙입니다">⊕ 다음 글과 합치기</button>`:""}${w&&cardKindOf(w)?`<button class="btn small" onclick="tgClose();vfOpen()" title="사실 주장을 출처와 대조합니다">검증표</button><button class="btn small" onclick="tgClose();ckOpen()" title="완성 전 점검 질문 10개">점검 10문항</button>`:""}
       ${track==="bible"?`<button class="btn small" onclick="tgClose();seedOpen()" title="묵상마다 적어 둔 「설교 씨앗」 한 줄을 한자리에 모아 봅니다 — 고른 씨앗으로 설교초안을 시작할 수 있습니다">🌱 설교 씨앗 모음</button>`:""}${track==="bible"?`<button class="btn small" onclick="tgClose();bsOpen()" title="묵상한 성경 66권을 책장으로 — 권마다 언제 묵상했는지와 그 글 목록">📚 묵상 책장</button>`:""}
       <button type="button" class="twsw ${TYPEW?"on":""}" onclick="toggleTypew()" id="twbtn" role="switch" aria-checked="${TYPEW}" title="쓰는 줄을 늘 화면 가운데에 둡니다 — 글이 길어져도 눈높이가 그대로"><span class="sw"><i></i></span><span class="twt"><b>타자기</b><small>쓰는 줄을 화면 가운데에</small></span><em>${TYPEW?"켬":"끔"}</em></button>
       <span class="row" style="gap:4px" title="글자 크기 (이 기기만)"><span class="muted" style="font-size:12.5px">글자</span><button class="fsbtn" onclick="fontStep(-1)">가−</button><button class="fsbtn" onclick="fontStep(1)">가＋</button></span>
@@ -4306,12 +4311,12 @@ function sermonSeed(ms){
   const many=ms.length>1, tag=m=>many?`(${m.date.slice(5).replace("-",".")}) `:"";
   const keep=t=>biStrip(stripWrap(t));   // 형광펜·밑줄만 벗기고 각주(출처)는 그대로 (2026-10-30)
   const pick=re=>ms.flatMap(m=>medSections(m).filter(x=>re.test(x.h)).map(x=>({m,t:keep(x.t)})));
-  const KNOWN=/^(본문|관찰|하나님은|해석|적용|설교 씨앗|기도|묵상 기도)/, other=ms.flatMap(m=>medSections(m).filter(x=>x.h&&!KNOWN.test(x.h)&&keep(x.t).trim()).map(x=>({m,t:`[${x.h.replace(/^■\s*/,"")}] `+keep(x.t)})));   // 틀에 없는 소제목도 빠뜨리지 않음
+  const KNOWN=/^(본문|말씀|관찰|하나님|해석|깨달음|적용|응답|설교 씨앗|기도|묵상 기도)/, other=ms.flatMap(m=>medSections(m).filter(x=>x.h&&!KNOWN.test(x.h)&&keep(x.t).trim()).map(x=>({m,t:`[${x.h.replace(/^■\s*/,"")}] `+keep(x.t)})));   // 틀에 없는 소제목도 빠뜨리지 않음
   const hls=ms.flatMap(m=>[...mkMask(m.body||"").matchAll(MK_RE)].filter(x=>x[2]!=null).map(x=>({m,t:"「"+stripMk(mkUnmask(x[2])).trim()+"」"})));   // 형광펜 친 문장 → 붙잡은 구절 후보
   const list=arr=>arr.map(x=>x.t.split("\n").map(l=>l.trim()).filter(Boolean).map((l,i)=>"· "+(i?"":tag(x.m))+l).join("\n")).filter(Boolean).join("\n");
   const seedL=pick(/설교 씨앗/).map(x=>x.t.replace(/\s+/g," ").trim()).filter(Boolean);
   const notes=ms.flatMap(m=>String(m.body||"").split("\n").map(l=>l.trim()).filter(l=>MEMO_START.test(l)).map(l=>"· "+tag(m)+l.replace(/^※\s*/,"").replace(/\s*\(.*$/,"")+" — 바탕 묵상에 정리해 둔 요약"));
-  return `■ 중심 메시지 (한 문장)\n${seedL.join(" / ")}\n\n■ 본문의 흐름 — 앞뒤 문맥과 구조\n\n\n■ 본문에서 붙잡은 것\n${list([...hls,...pick(/^(본문|관찰|하나님은|해석)/)])}\n\n${other.length?`■ 그 밖의 묵상\n${list(other)}\n\n`:""}■ 듣는 이 — 누구에게, 어떤 마음으로\n\n\n■ 뼈대 메모 — 대지 후보\n\n\n■ 예화·자료 후보\n\n\n■ 적용 후보 — 이번 주의 한 걸음\n${list(pick(/^적용/))}\n\n■ 결단·초청 (한 문장)\n\n\n■ 더 살펴볼 것 (원어·배경·주석)\n${notes.join("\n")}\n`;
+  return `■ 중심 메시지 (한 문장)\n${seedL.join(" / ")}\n\n■ 본문의 흐름 — 앞뒤 문맥과 구조\n\n\n■ 본문에서 붙잡은 것\n${list([...hls,...pick(/^(본문|말씀|관찰|하나님|해석|깨달음)/)])}\n\n${other.length?`■ 그 밖의 묵상\n${list(other)}\n\n`:""}■ 듣는 이 — 누구에게, 어떤 마음으로\n\n\n■ 뼈대 메모 — 대지 후보\n\n\n■ 예화·자료 후보\n\n\n■ 적용 후보 — 이번 주의 한 걸음\n${list(pick(/^(적용|응답)/))}\n\n■ 결단·초청 (한 문장)\n\n\n■ 더 살펴볼 것 (원어·배경·주석)\n${notes.join("\n")}\n`;
 }
 // 쓰기 화면 옆 칸: 바탕이 된 묵상 — 소제목마다 「넣기」로 필요한 부분만 가져옵니다
 function srcCard(w,fws){ const srcs=w?srcOf(w):(fws||[]); if(!srcs.length) return "";
@@ -4409,6 +4414,26 @@ function tplIn(body){ const tl=tplLineSet(); return String(body||"").split("\n")
 function tplPaint(){ const b=$("#wbody"); if(!b) return; const on=tplIn(b.value); document.querySelectorAll(".tplbtn").forEach(x=>{ const t=on?"틀 빼기":"틀 넣기"; if(x.textContent!==t) x.textContent=t; }); }
 function tplRemove(){ const b=$("#wbody"); if(!b) return; const tl=tplLineSet(), out=b.value.split("\n").filter(l=>!tl.has(l.trim())).join("\n").replace(/\n{3,}/g,"\n\n").replace(/^\s*\n/,"").replace(/\s+$/,""), kept=!!out.trim();
   tInsert(b,kept?out+"\n":"",0,b.value.length); if(!kept){ b.selectionStart=b.selectionEnd=0; } tplPaint(); toast(`틀을 뺐습니다${kept?" — 쓴 글은 그대로입니다":""} (${undoHint()})`); }
+// 묵상 「틀 넣기 ▾」(2026-12-10): 이 글에 넣기(간략·자세) · 빼기 · 새 묵상을 무엇으로 시작할지. 틀이 이미 있으면 쓴 글을 비슷한 칸 밑으로 옮겨 틀만 바꿈
+const QT_SLOT=l=>{ const h=String(l).split("—")[0]; return /씨앗/.test(h)?"seed":/하나님/.test(h)?"god":/본문|말씀/.test(h)?"word":/관찰/.test(h)?"obs":/깨달음|해석/.test(h)?"insight":/적용|응답/.test(h)?"resp":/기도/.test(h)?"pray":"other"; };   // 칸 이름(— 앞)만 봄
+const QT_TO={short:{word:"word",obs:"word",god:"god",insight:"god",resp:"resp",pray:"pray",seed:"seed"},slow:{word:"word",obs:"obs",god:"god",insight:"insight",resp:"resp",pray:"pray",seed:"seed"}};
+function qtRebuild(v,k){ const all=tplLineSet(), B={pre:[]}, order=[]; let cur="pre";
+  String(v).split("\n").forEach(l=>{ const x=l.trim(); if(x.startsWith("■")&&all.has(x)){ cur=QT_SLOT(x); if(!B[cur]){ B[cur]=[]; order.push(cur); } return; } if(l.trim()||B[cur].length) B[cur].push(l); });
+  const tidy=a=>{ const x=[...a]; while(x.length&&!x[x.length-1].trim()) x.pop(); return x; }, used=new Set(), out=[], own=Object.values(B).some(a=>a.some(l=>l.trim()));
+  if(tidy(B.pre).length) out.push(...tidy(B.pre),"");
+  (k==="slow"?QT_SLOW:QT_SHORT).split("\n").filter(l=>l.startsWith("■")).forEach(h=>{ const sl=QT_SLOT(h); out.push(h); order.filter(o=>!used.has(o)&&(QT_TO[k][o]||"other")===sl).forEach(o=>{ used.add(o); out.push(...tidy(B[o])); }); out.push(""); });
+  order.filter(o=>!used.has(o)).forEach(o=>out.push(...tidy(B[o]),"")); return {own,text:out.join("\n").replace(/\n{3,}/g,"\n\n")}; }
+function qtPut(k){ const b=$("#wbody"); if(!b) return; const v=b.value, tpl=k==="slow"?QT_SLOW:QT_SHORT, nm=k==="slow"?"자세한 틀":"간략한 틀"; let at=0, msg="";
+  TINS_LABEL="틀 넣기";
+  if(!v.trim()) tInsert(b,tpl,0,v.length);
+  else if(!tplIn(v)){ const t=v.replace(/\s+$/,""); tInsert(b,"\n\n"+tpl,t.length,v.length); at=t.length+2; msg=" — 쓰던 글 아래에"; }
+  else { const x=qtRebuild(v,k); if(x.text.trim()===v.trim()) return toast(`이미 ${nm}이에요`); tInsert(b,x.text,0,v.length); msg=x.own?" — 쓴 글은 비슷한 칸으로 옮겼어요":""; }
+  const nl=b.value.indexOf("\n",b.value.indexOf("■",at)); if(nl>0){ try{ b.focus({preventScroll:true}); b.setSelectionRange(nl+1,nl+1); }catch(_){} }
+  tplPaint(); toast(`${nm}을 넣었어요${msg} (${undoHint()})`); }
+function qtDrop(){ const b=$("#wbody"); if(!b) return; if(!tplIn(b.value)) return toast("뺄 틀이 없어요"); tplRemove(); }
+function qtAuto(k){ S.settings.qtTpl=k; save(); document.querySelectorAll(".qttplsel [data-qa]").forEach(x=>{ const on=x.dataset.qa===k; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); const b=$("#wbody"); if(b&&!editId&&!b.value.trim()&&k!=="none") qtPut(k); toast(k==="none"?"새 묵상은 빈 종이로 시작해요":`새 묵상은 ${k==="slow"?"자세한":"간략한"} 틀로 시작해요`); }
+function qtTplHtml(){ const m=qtMode(), a=(k,n)=>`<button type="button" class="${m===k?"on":""}" data-qa="${k}" aria-pressed="${m===k}" onclick="qtAuto('${k}')">${n}</button>`;
+  return `<details class="tgrp qttplsel"><summary class="btn small" title="묵상 틀을 넣거나 뺍니다 — 간략한 틀·자세한 틀">틀 넣기 ▾</summary><div class="tgmenu" role="group" aria-label="묵상 틀"><button type="button" class="qtopt" onclick="tgClose();qtPut('short')"><b>간략한 틀</b><small>말씀 · 하나님 · 응답 · 기도 · 설교 씨앗</small></button><button type="button" class="qtopt" onclick="tgClose();qtPut('slow')"><b>자세한 틀</b><small>본문 · 관찰 · 하나님 · 해석 · 적용 · 기도 · 설교 씨앗</small></button><button type="button" class="qtopt" onclick="tgClose();qtDrop()"><b>틀 빼기</b><small>제목 줄만 지우고 쓴 글은 그대로</small></button><p class="qtql">새 묵상은</p><div class="qtqa">${a("none","빈 종이로")}${a("short","간략한 틀로")}${a("slow","자세한 틀로")}</div></div></details>`; }
 function tplToggle(){ const b=$("#wbody"); if(!b) return; if(tplIn(b.value)) tplRemove(); else { insertTemplate(); tplPaint(); } }
 function insertNote(id){ const n=S.notes.find(x=>x.id===id), b=$("#wbody"); const txt=`「${n.text}」 (${noteSrc(n)})\n`; tInsert(b,txt); }
 // 간직하기: 봉인(또는 ⌘S)을 누르면 바로, 아니어도 글을 25초 쉬면 저절로 간직됩니다(자동 간직 — 화면은 건드리지 않고 조용히).
@@ -5209,7 +5234,7 @@ sup.fnref{font-size:.6em} ol.fn{font-size:.7em;line-height:1.5;clear:both}
 `; }
 // 강단용 본문: 노션 설교문 짜임 그대로 — 🎬 슬라이드 줄(+그림, 오른쪽), 🎙️ 전달 큐(노란 상자, 읽지 않음), > 성경 낭독(파랑 굵게), 🙏 기도, 📖 머리 상자, 【설교자의 자리】(주황)
 let TPL_HEADS=null;   // 앱 틀의 소제목 줄(「 — 안내말」을 지울 것) — 노션 설교문의 「도입 — 말의 무게」 같은 제목은 그대로
-function tplHeads(){ if(TPL_HEADS) return TPL_HEADS; TPL_HEADS=new Set(); [TYPES.bible,TYPES.book,typeof LEGACY_TYPES==="object"?LEGACY_TYPES:{}].forEach(T=>Object.values(T||{}).forEach(v=>String(v||"").split("\n").forEach(x=>{ if(x.trim().startsWith("■")) TPL_HEADS.add(x.trim()); }))); Object.values(GENRES).forEach(g=>String((g.tpl||"")+"\n"+(g.oldTpl||"")).split("\n").forEach(x=>{ if(x.trim().startsWith("■")) TPL_HEADS.add(x.trim()); })); [...Object.values(PAPER_TPL),...Object.values(ROLE_TPL).flatMap(o=>Object.values(o))].forEach(x=>(x.tpl||"").split("\n").forEach(l=>{ if(l.trim().startsWith("■")) TPL_HEADS.add(l.trim()); })); return TPL_HEADS; }
+function tplHeads(){ if(TPL_HEADS) return TPL_HEADS; TPL_HEADS=new Set(); [TYPES.bible,TYPES.book,typeof LEGACY_TYPES==="object"?LEGACY_TYPES:{},{a:QT_SHORT,b:QT_SLOW}].forEach(T=>Object.values(T||{}).forEach(v=>String(v||"").split("\n").forEach(x=>{ if(x.trim().startsWith("■")) TPL_HEADS.add(x.trim()); }))); Object.values(GENRES).forEach(g=>String((g.tpl||"")+"\n"+(g.oldTpl||"")).split("\n").forEach(x=>{ if(x.trim().startsWith("■")) TPL_HEADS.add(x.trim()); })); [...Object.values(PAPER_TPL),...Object.values(ROLE_TPL).flatMap(o=>Object.values(o))].forEach(x=>(x.tpl||"").split("\n").forEach(l=>{ if(l.trim().startsWith("■")) TPL_HEADS.add(l.trim()); })); return TPL_HEADS; }
 const pulpitTags=()=>{ try{ return localStorage.getItem("seojae.pulpitTags")==="1"; }catch(_){ return false; } };
 // 강단에서 읽을 원고: (확인함)·(추론)·(확인 못 함) 꼬리표와 ■ 부록 — 검증표 칸은 작성자용이라 기본으로 뺌
 function pulpitClean(body){ if(pulpitTags()) return body; let skip=false; return String(body||"").split("\n").filter(l=>{ if(/^\s*■/.test(l)) skip=/부록\s*—\s*검증표/.test(l); return !skip; }).map(l=>l.replace(/\s*[(（](확인함|추론|확인 못 함)[)）]/g,"")).join("\n"); }
@@ -5559,6 +5584,7 @@ function serBtns(){ const w=editId&&S.writings.find(x=>x.id===editId), m=w&&wMs(
   return `<button class="btn small nofocus" onclick="serCopy('${w.id}')" title="「N화 제목」과 본문을 플랫폼에 붙여 넣기 좋게 복사">⧉ ${epNo(m,w.id)}화 복사</button><button class="btn small nofocus ${pub?"ink":""}" onclick="serPub('${w.id}')" title="플랫폼에 올렸으면 표시 — 비축분 셈에서 빠집니다">${pub?"✓ 올림 "+esc(pub.slice(5)):"올림 표시"}</button>${pub?"":`<button class="btn small nofocus ${wMeta(w,"rsv")?"ink":""}" onclick="serRsv('${w.id}')" title="플랫폼에 예약 발행을 걸어 두었으면 그 날짜 — 다음 비는 연재일·비축 셈에 반영">${wMeta(w,"rsv")?"⏱ 예약 "+esc(wMeta(w,"rsv").slice(5)):"예약"}</button>`}`; }
 const gTpl=g=>g.tplFrom?(TYPES.bible[g.tplFrom]??TYPES.book[g.tplFrom]??""):(g.tpl||"");
 const GENRE_TPL_LINES=new Set(Object.values(GENRES).map(g=>gTpl(g)+"\n"+(g===GENRES.paper?Object.values(PAPER_TPL).map(x=>x.tpl).join("\n"):"")+"\n"+Object.values(ROLE_TPL).flatMap(o=>Object.values(o).map(x=>x.tpl)).join("\n")+"\n"+(g.oldTpl||"")+"\n"+(g.tplFrom==="설교초안"||g===GENRES.sermon?TYPES.bible["설교초안"]||"":"")).join("\n").split("\n").map(l=>l.trim()).filter(Boolean));   // 틀만 있는 글은 자동 간직·미리보기에서 빼려고
+[QT_SHORT,QT_SLOW].join("\n").split("\n").map(l=>l.trim()).filter(Boolean).forEach(l=>GENRE_TPL_LINES.add(l));   // 간략한·자세한 묵상 틀 줄
 function msAmount(m){ const u=G(m).unit; return u==="편"?msList(m).length:u==="자"?msChars(m):msPages(m); }
 const unitFmt=(n,u)=>u==="자"?n.toLocaleString()+"자":n+u;
 function setMsGenre(mid,g){ const m=S.manuscripts.find(x=>x.id===mid); if(!m||!GENRES[g]) return; const prev=GENRES[m.genre]?m.genre:"free"; if(prev===g) return; m.genre=g; save(); roomBase(); render();
