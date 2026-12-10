@@ -547,8 +547,8 @@ async function syncWriting(w,quiet,force){
     { const cur=S.writings.find(x=>x.id===w.id); if(cur&&cur!==w){ cur.syncing=w.syncing; w=cur; } }   // 보내는 사이 합쳐져 글 객체가 바뀌었으면 그쪽에 기록
     if(r.ok){ w.notion={page:r.page,index:r.index,marker:r.marker,blocks:r.blocks,url:r.url}; w.syncedAt=new Date().toISOString(); w.syncError=null; if(book&&r.bookRow) book.notionId=r.bookRow; if(!quiet) toast(r.recovered?"노션의 같은 글 페이지를 다시 찾아 그곳에 실었습니다":"노션에 실었습니다");
       if(firstTime&&w.type==="설교초안") srcOf(w).filter(m=>m.notion?.page).forEach(m=>syncWriting(m,true,true)); }   // 새 초안이 생기면 바탕 묵상 페이지에도 「→ 설교초안」 링크를 달아 줌
-    else { w.syncError=r.error; if(!quiet) toast("노션에 올리지 못했습니다"); }
-  }catch(e){ w.syncError="서버에 닿지 못했습니다"; }
+    else { w.syncError=r.error||"노션이 알 수 없는 답을 보냈습니다"; if(!quiet) toast("노션에 보내지 못했습니다 — "+w.syncError); }
+  }catch(e){ w.syncError="서버에 닿지 못했습니다"; if(!quiet) toast("구글 서버에 닿지 못해 노션에 보내지 못했습니다 — 잠시 뒤 다시 눌러 주세요"); }
   w.syncing=false; SYNCING--; save(); paintSync(w);
   if(w.resync){ w.resync=false; syncWriting(w,true,force); }
 }
@@ -571,7 +571,7 @@ function notionBtn(w){ const sent=!!w?.notion?.page, stale=sent&&notionStale(w);
   return `<button type="button" class="ntbtn ${sent?"sent":""}" onclick="notionSendNow('${w?.id||""}')" title="${sent?(stale?"고친 내용을 노션 페이지에 다시 보냅니다":"이미 노션에 있습니다 — 누르면 지금 내용으로 다시 보냅니다"):"이 글을 노션에 보냅니다 (간직은 구글에만, 노션은 이 단추를 누를 때만)"}">${NOTION_ICO}<span>Notion</span><b aria-hidden="true">${sent?"↻":"→"}</b>${stale?`<i class="ntdot" title="노션보다 새로 고친 내용이 있습니다"></i>`:""}</button>`; }
 async function notionSendNow(id){ let w=keepWriting(true)||(id&&S.writings.find(x=>x.id===id))||(editId&&S.writings.find(x=>x.id===editId))||($("#wbody")?.value.trim()?keepWriting(false):null);   // 짧은 새 글은 자동 간직이 건너뛰니 그때는 「간직」처럼   // 쓰던 것을 먼저 간직한 뒤 보냄
   if(!w) return toast("먼저 글을 써 주세요"); if(wEmpty(w)) return toast("아직 틀만 있는 글이라 노션에 보내지 않았습니다");
-  await syncWriting(w,false,true); const st=$("#syncstamp"); if(st) st.innerHTML=syncStamp(w); const b=$(".ntbtn"); if(b) b.outerHTML=notionBtn(w); }
+  await syncWriting(w,false,true); w=S.writings.find(x=>x.id===w.id)||w; paintSync(w); const b=$(".ntbtn"); if(b) b.outerHTML=notionBtn(w); }
 function syncStamp(w){ return syncStamp0(w)+(w?.importFrom?impLine(w):""); }
 function syncStamp0(w){   // 노션 보관 상태는 늘 보이게: 보내는 중 → 보관됨(시각) / 미전송 / 아직 안 보냄
   if(!w) return "";
