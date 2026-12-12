@@ -125,7 +125,7 @@ const GCONN_CLIENT="884999660293-18mjgfa18kgssch4q74j60qrer50a06v.apps.googleuse
 function gconnGis(){ return new Promise((ok,no)=>{ if(window.google?.accounts?.oauth2) return ok(); const sc=document.createElement("script"); sc.src="https://accounts.google.com/gsi/client"; sc.async=true; sc.onload=()=>ok(); sc.onerror=()=>no(new Error("구글 로그인 창을 불러오지 못했습니다 — 인터넷 연결을 확인해 주세요")); document.head.appendChild(sc); }); }
 async function connGoogle(){ const b=$(".gconnbtn"); const busy=on=>{ if(b){ b.disabled=on; b.lastChild.textContent=on?"구글에 확인하는 중…":"구글로 연결하기"; } };
   try{ busy(true); await gconnGis(); }catch(e){ busy(false); return toast(e.message); }
-  const tc=google.accounts.oauth2.initTokenClient({client_id:GCONN_CLIENT,scope:"openid email",prompt:"select_account",
+  const tc=google.accounts.oauth2.initTokenClient({client_id:GCONN_CLIENT,scope:"openid email",prompt:"select_account",include_granted_scopes:false,
     callback:async t=>{ if(!t||t.error||!t.access_token){ busy(false); return toast("구글 로그인이 끝나지 않았습니다"+(t?.error?` (${t.error})`:"")); }
       try{ const r=await fetch(GCONN_EXEC,{method:"POST",body:JSON.stringify({fn:"connGoogle",args:[{tok:t.access_token}]})}); const j=await r.json();
         if(!j.ok) throw new Error(j.error||"연결하지 못했습니다"); const c=j.result; if(!validConn(c)) throw new Error("서버가 알아볼 수 없는 연결 정보를 보냈습니다");
