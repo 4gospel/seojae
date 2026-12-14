@@ -681,10 +681,17 @@ const safeUrl=u=>/^https?:\/\//.test(u||"")?u:"";
 
 // ───────── 성경 본문 열기: 대한성서공회 성경플랫폼 (새한글성경 NKT · 개역개정 NKRV · 새번역 RNKSV) ─────────
 const BCODE="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
-const BVERS=[["NKT","새한글성경"],["NKRV","개역개정"],["RNKSV","새번역"]];
+const BVERS=[["NKT","새한글성경"],["NKRV","개역개정"],["RNKSV","새번역"],["CD","코람데오"]];
+// 「코람데오」(2026-12-14 팀장님): 말씀 서재 성경에서 그 장을 엶 — 코람데오 맥 앱 안에서는 성서공회 주소를 맥 앱이 가로채 그 장으로(main.swift bibleLink),
+// 그 밖(휴대폰·브라우저)은 웹판 주소 ?go=책.장&from=seojae → 코람데오가 그 장을 펴고 「‹ 아침 서재」 단추로 돌아옴(말씀서재개발 morning.js cdGoParam)
+const CD_WEB="https://malsseum.susindee503.workers.dev/";
+function bvRo(n){ const c=(n||"").charCodeAt((n||"").length-1)-0xAC00; return n+(c>=0&&c<11172&&c%28&&c%28!==8?"으로":"로"); }
 const bibleVer=()=>BVERS.find(v=>v[0]===S.settings.bibleVer)||BVERS[0];
 function bibleUrl(x){ const m=String(x||"").match(/^(\S+)\s*(\d+)/); if(!m) return ""; const i=BIBLE.findIndex(b=>b[0]===m[1]); if(i<0) return "";
-  return `https://bible.bskorea.or.kr/bible/${bibleVer()[0]}/${BCODE[i]}.${m[2]}`; }
+  const v=bibleVer()[0];
+  if(v==="CD"){ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cd) return `https://bible.bskorea.or.kr/bible/NKT/${BCODE[i]}.${m[2]}`;
+    return `${CD_WEB}?go=${BCODE[i]}.${m[2]}&from=seojae`; }
+  return `https://bible.bskorea.or.kr/bible/${v}/${BCODE[i]}.${m[2]}`; }
 // 컴퓨터에서는 화면 오른쪽에 작은 성경 창(팝업)으로, 휴대폰에서는 새 탭으로 엽니다. 같은 창을 다시 씁니다.
 // 위에 띄우기: 크롬·엣지의 「항상 위」 작은 창(Document Picture-in-Picture)에 오늘 본문(개역한글·영어)을 띄웁니다.
 // 성서공회 사이트(새한글·새번역)는 다른 창 안에 넣는 것을 막아 두어 이 창에는 넣을 수 없고, 아래 단추로 따로 엽니다.
@@ -1009,6 +1016,9 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // ───────── 새 소식 (2026-10-31 팀장님: 「앞으로 개선되는 내용은 처음 앱을 열 때 팝업으로」) — 공개판과 같은 틀 ─────────
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae.newsSeen)
 const NEWS=[
+ {id:"2026-12-14",date:"2026년 12월 14일",title:"코람데오 성경으로 읽기",items:[
+  ["📖","「읽기」를 누르면 코람데오 성경 그 장으로","설정 → 아침 → 「성경 번역」에서 「코람데오」를 고르면, 「오늘의 말씀」의 「읽기」가 코람데오(말씀 서재) 성경을 바로 그 장으로 펴 줘요.","맥의 코람데오 앱 안에서는 왼쪽 말씀 서재가 그 장으로 펴져요"],
+  ["↩︎","다 읽으면 「‹ 아침 서재」","휴대폰에서는 코람데오 창 왼쪽 아래 「‹ 아침 서재」를 누르면 읽던 이 화면으로 돌아와요. 돌아와서 그 분량에 ✓만 하면 돼요.",""]]},
  {id:"2026-12-10k",date:"2026년 12월 10일",title:"이북 리더기",items:[
   ["📱","이북과 PDF를 여기서 바로 읽어요","「책장」의 「이북 리더기」를 누르고 가지고 있는 이북(EPUB)이나 PDF 파일을 고르면 앱 안에서 펼쳐져요. 컴퓨터에서는 책장에 파일을 끌어다 놓아도 돼요.","서점에서 산 책은 잠금이 걸려 있어 그 서점 앱에서 읽어야 해요"],
   ["🔖","읽던 자리부터, 밑줄도 함께","읽은 만큼과 읽던 자리가 저절로 적혀서, 오늘 화면의 「이어 읽기」를 누르면 그 자리가 펼쳐져요. 글을 고르면 네 가지 색으로 밑줄을 긋고 메모할 수 있고, 밑줄은 그 책의 밑줄에 모여 글감이 돼요.",""],
@@ -1454,7 +1464,7 @@ function sideGapPaint(){ const R=document.documentElement, g=Math.max(BSIDE,NSID
 function bibleWatch(win,L){ clearInterval(BTILE_T); BTILE_T=setInterval(()=>{ let gone=true; try{ gone=!win||win.closed; }catch(_){} if(gone){ clearInterval(BTILE_T); bibleUntile(); } else if(L&&BSIDE) bibleSide(L); },1500); }   // 앱 창을 옮기거나 크기를 바꾸면 좁힌 폭도 다시 맞춤
 function bibleUntile(){ bibleSide(0); if(!BTILE) return; const b=BTILE; BTILE=null; try{ window.resizeTo(b.w,b.h); window.moveTo(b.x,b.y); }catch(_){} }
 function openBible(x){ const u=bibleUrl(x); if(!u) return toast("본문 위치를 알 수 없습니다"); popBible(u); }
-function setBibleVer(v){ S.settings.bibleVer=v; save(); render(); toast(`${bibleVer()[1]}으로 엽니다`); }
+function setBibleVer(v){ S.settings.bibleVer=v; save(); render(); toast(`${bvRo(bibleVer()[1])} 엽니다`); }
 
 // ───────── 매일성경(성서유니온): 그날 본문 위치를 받아, 공개본(개역한글·WEB)으로 나란히 보여 줍니다 ─────────
 const BEN="Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalm|Proverbs|Ecclesiastes|Song of Songs|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation".split("|");
@@ -2041,7 +2051,7 @@ function todayAlsoHtml(){ const A=plansAlso(); if(!A.length) return "";
     const head=`<div class="alsoh"><b>${esc(pl.name)}</b> <span class="muted">${por?`${i+1}일째 · `:""}${pr.pct}%</span>${por?mergeChip(i):""}<span class="spacer"></span><button type="button" class="rtbtn" onclick="rtOpen(${j})" title="이 방법의 성경읽기표">${ICO.book}읽기표</button></div>`;
     if(!por) return `<div class="also done">${head}<p class="muted" style="margin:4px 0 0">다 읽었습니다 — 설정 → 성경 통독에서 그만두거나 다른 방법을 더할 수 있습니다.</p></div>`;
     return `<div class="also${done?" done":""}">${head}<div class="portions">${por.map((t,k)=>{ const on=done||(p.checks||[]).includes(k);
-      return `<button class="portion ${on?"on":""}" onclick="planDo(${j},'toggle',${k})"><span class="tick">${tickSvg(on)}</span><span class="ptext">${esc(t).replace(/(\S*-\S*)/g,'<span class="nw">$1</span>')}</span><span class="plink" role="button" tabindex="0" title="${bibleVer()[1]}으로 읽기" onclick="event.stopPropagation();openBible(${jsArg(t)})">${bookSvg()}<span class="pl-t">읽기</span></span></button>`; }).join("")}</div>
+      return `<button class="portion ${on?"on":""}" onclick="planDo(${j},'toggle',${k})"><span class="tick">${tickSvg(on)}</span><span class="ptext">${esc(t).replace(/(\S*-\S*)/g,'<span class="nw">$1</span>')}</span><span class="plink" role="button" tabindex="0" title="${bvRo(bibleVer()[1])} 읽기" onclick="event.stopPropagation();openBible(${jsArg(t)})">${bookSvg()}<span class="pl-t">읽기</span></span></button>`; }).join("")}</div>
       <div class="row" style="margin-top:8px">${done?`<span class="stamp alsostamp">읽음</span><button class="btn ghost small" onclick="planDo(${j},'undo')">읽음 풀기</button>`:`<button class="btn small" onclick="planDo(${j},'all')">다 읽었습니다</button>`}</div></div>`; })).join("")}</div>`; }
 // 할 일 줄 「성경 읽기」: 함께 읽는 방법이 있으면 모두 읽어야 체크(몇 가지 읽었는지 숫자로)
 function planDoneCount(){ const A=plansAlso(); let n=doneToday()?1:0; A.forEach((_,x)=>{ if(withPlan(x+1,doneToday)) n++; }); return {n,all:1+A.length}; }
@@ -3771,10 +3781,10 @@ function todayBibleCard(){
   return `<section class="sheet tape">
     <p class="label bible">오늘의 말씀</p>
     <div class="planline"><b>${esc(plan.name)}</b> · ${i+1}일째 <span class="muted">/ ${days.length}일</span>${mergeChip(i)}${many||planMerge(i)?"":tipHtml("읽은 곳을 하나씩 눌러 표시하세요. 모두 표시하면 오늘 읽기가 끝납니다. 잘못 눌렀으면 한 번 더 누르면 풀립니다.")}${rtBtn()}</div>
-    ${many?`<div class="portions-flow ${done?"done":""} ${planMerge(i)?"ticks":""}">${mergeFlow(i,portions,(x,k)=>{ const pl=`<span class="pl" title="${bibleVer()[1]}으로 읽기" onclick="openBible(${jsArg(x)})">${esc(x)}</span>`; if(!planMerge(i)) return pl; const on=done||p.checks.includes(k);   /* 이틀 치인 날은 장마다 작은 체크칸(2026-11-30 팀장님) */
+    ${many?`<div class="portions-flow ${done?"done":""} ${planMerge(i)?"ticks":""}">${mergeFlow(i,portions,(x,k)=>{ const pl=`<span class="pl" title="${bvRo(bibleVer()[1])} 읽기" onclick="openBible(${jsArg(x)})">${esc(x)}</span>`; if(!planMerge(i)) return pl; const on=done||p.checks.includes(k);   /* 이틀 치인 날은 장마다 작은 체크칸(2026-11-30 팀장님) */
       return `<span class="pitem ${on?"on":""}"><button type="button" class="ptk" onclick="togglePortion(${k})" aria-pressed="${on}" title="${on?"읽음 표시 풀기":"읽었으면 눌러 표시"}" aria-label="${esc(x)} 읽음">${tickSvg(on)}</button>${pl}</span>`; })}</div>`
       :`<div class="portions">${portions.map((x,k)=>{ const on=done||p.checks.includes(k);
-        return `<button class="portion ${on?"on":""}" onclick="togglePortion(${k})"><span class="tick">${tickSvg(on)}</span>${plan.labels?`<span class="plab">${plan.labels[k]}</span>`:""}<span class="ptext">${esc(x).replace(/(\S*-\S*)/g,'<span class="nw">$1</span>')}</span><span class="plink" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();this.click();}" title="${bibleVer()[1]}으로 읽기" onclick="event.stopPropagation();openBible(${jsArg(x)})">${bookSvg()}<span class="pl-t">읽기</span></span></button>`; }).join("")}</div>`}
+        return `<button class="portion ${on?"on":""}" onclick="togglePortion(${k})"><span class="tick">${tickSvg(on)}</span>${plan.labels?`<span class="plab">${plan.labels[k]}</span>`:""}<span class="ptext">${esc(x).replace(/(\S*-\S*)/g,'<span class="nw">$1</span>')}</span><span class="plink" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();this.click();}" title="${bvRo(bibleVer()[1])} 읽기" onclick="event.stopPropagation();openBible(${jsArg(x)})">${bookSvg()}<span class="pl-t">읽기</span></span></button>`; }).join("")}</div>`}
     <div class="progress" style="margin-top:14px"><i style="width:${pr.pct}%;background:var(--bible)"></i></div>
     <div class="muted">${pr.done} / ${pr.len}일 · ${pr.pct}%${late?` · <span style="color:var(--ink-soft)">천천히 따라잡을 날 ${late}일</span>`:""}</div>
     ${late?`<details class="more"><summary>놓친 분량 보기 <small class="hint" style="display:inline">· 읽은 날은 「읽음」을 눌러 지워 가세요</small></summary><div class="portions">${missedDays().slice(0,14).map(k=>`<button class="portion" onclick="catchUp(${k})"><span class="tick">${tickSvg(false)}</span><span class="plab">${k+1}일째</span><span class="ptext" style="font-weight:400;font-size:16px">${esc((days[k]||[]).join(" · "))}</span><span class="plink" style="font-size:13px;font-family:inherit">읽음</span></button>`).join("")}${late>14?`<p class="hint">…그 뒤 ${late-14}일 더</p>`:""}</div></details>`:""}
@@ -9118,7 +9128,7 @@ function planSettings(){
     </div>
     <p class="hint">${mode==="date"?"달력대로: 「1일째 날짜」부터 읽는 날마다 하루치씩 넘어갑니다. 못 읽은 날은 따라잡을 날로 남습니다.":"그 자리에서: 읽기를 마쳐야 다음 날 분량으로 넘어가서, 빠진 날이 있어도 밀리지 않습니다."}</p>
     <div class="setrow"><span class="k">성경 번역</span>
-      <div class="pills">${BVERS.map(([v,n])=>`<button class="pill ${bibleVer()[0]===v?"on":""}" data-tip="「오늘의 말씀」의 책 그림을 누르면 대한성서공회 성경플랫폼에서 ${n}으로 그 장을 엽니다" onclick="setBibleVer('${v}')">${n}</button>`).join("")}</div></div>
+      <div class="pills">${BVERS.map(([v,n])=>`<button class="pill ${bibleVer()[0]===v?"on":""}" data-tip="${v==="CD"?"「오늘의 말씀」의 책 그림을 누르면 코람데오(말씀 서재) 성경에서 그 장을 엽니다 — 다 읽으면 「‹ 아침 서재」를 눌러 돌아와요":`「오늘의 말씀」의 책 그림을 누르면 대한성서공회 성경플랫폼에서 ${bvRo(n)} 그 장을 엽니다`}" onclick="setBibleVer('${v}')">${n}</button>`).join("")}</div></div>
     <div class="setrow pconly"><span class="k">성경 창</span>
       <div class="pills"><button class="pill ${bibleTileOn()?"on":""}" data-tip="성경 창을 화면 오른쪽 끝에 세로로, 앱 창은 그 왼쪽에 겹치지 않게 놓습니다 — 앱을 눌러도 성경 창이 가려지지 않아 읽으며 밑줄·묵상을 남기기 좋습니다. 설치한 앱은 창 크기가, 크롬 같은 브라우저 탭은 화면이 성경 창 옆으로 좁혀집니다" onclick="bibleTileSet(true);render()">나란히 놓기</button><button class="pill ${bibleTileOn()?"":"on"}" data-tip="앱 창 크기는 그대로 두고 성경 창만 엽니다" onclick="bibleTileSet(false);render()">창만 열기</button></div></div>
     <div class="setrow"><span class="k">묵상지</span>
