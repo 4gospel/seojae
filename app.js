@@ -1018,7 +1018,8 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 const NEWS=[
  {id:"2026-12-14",date:"2026년 12월 14일",title:"코람데오 성경으로 읽기",items:[
   ["📖","「읽기」를 누르면 코람데오 성경 그 장으로","설정 → 아침 → 「성경 번역」에서 「코람데오」를 고르면, 「오늘의 말씀」의 「읽기」가 코람데오(말씀 서재) 성경을 바로 그 장으로 펴 줘요.","맥의 코람데오 앱 안에서는 왼쪽 말씀 서재가 그 장으로 펴져요"],
-  ["↩︎","다 읽으면 「‹ 아침 서재」","휴대폰에서는 코람데오 창 왼쪽 아래 「‹ 아침 서재」를 누르면 읽던 이 화면으로 돌아와요. 돌아와서 그 분량에 ✓만 하면 돼요.",""]]},
+  ["↩︎","다 읽으면 「‹ 아침 서재」","휴대폰에서는 코람데오 창 왼쪽 아래 「‹ 아침 서재」를 누르면 읽던 이 화면으로 돌아와요. 돌아와서 그 분량에 ✓만 하면 돼요.",""],
+  ["🔤","묵상 카드의 「NIV」도 코람데오에서","맥의 코람데오 안에서는 묵상 본문 옆 「개역개정·새한글·새번역·NIV」를 누르면 바깥 누리집 대신 왼쪽 성경에서 그 번역이 함께 켜지고 그 본문으로 가요.",""]]},
  {id:"2026-12-10k",date:"2026년 12월 10일",title:"이북 리더기",items:[
   ["📱","이북과 PDF를 여기서 바로 읽어요","「책장」의 「이북 리더기」를 누르고 가지고 있는 이북(EPUB)이나 PDF 파일을 고르면 앱 안에서 펼쳐져요. 컴퓨터에서는 책장에 파일을 끌어다 놓아도 돼요.","서점에서 산 책은 잠금이 걸려 있어 그 서점 앱에서 읽어야 해요"],
   ["🔖","읽던 자리부터, 밑줄도 함께","읽은 만큼과 읽던 자리가 저절로 적혀서, 오늘 화면의 「이어 읽기」를 누르면 그 자리가 펼쳐져요. 글을 고르면 네 가지 색으로 밑줄을 긋고 메모할 수 있고, 밑줄은 그 책의 밑줄에 모여 글감이 돼요.",""],
@@ -1538,6 +1539,12 @@ function suPassage(su){
   return {bi,c1,v1,c2,v2,name,label:`${name} ${c1}:${v1}${c2===c1&&v2===v1?"":"-"+(c2===c1?v2:c2+":"+v2)}`};
 }
 const suOfficial=(P,ver)=>`https://bible.bskorea.or.kr/bible/${ver}/${BCODE[P.bi]}.${P.c1}.${P.v1}-${BCODE[P.bi]}.${P.c2}.${P.v2}`;
+// 코람데오(맥 앱) 안에서 열렸으면 묵상 카드의 번역 링크(개역개정·새한글·새번역·NIV)를 바깥 누리집 대신 코람데오 왼쪽 성경으로 — 그 번역을 켜고 그 장절로(2026-12-14 팀장님)
+//  코람데오 쪽: main.swift fromMorning → doFind("이사야 51:9-16 NIV") → 말씀서재개발 morning.js가 끝의 번역 이름을 떼어 켬. 코람데오 밖에서는 예전처럼 새 창
+function cdVer(a,code){ const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cd, P=typeof suPassage==="function"?suPassage(SU):null;
+  if(!h||!P||!BIBLE[P.bi]) return popBible(a.href);
+  const ref=`${BIBLE[P.bi][0]} ${P.c1}:${P.v1}${P.c2===P.c1&&P.v2>P.v1?"-"+P.v2:""} ${code}`;
+  try{ h.postMessage({ref}); }catch(_){ return popBible(a.href); } return false; }
 const suNiv=P=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${BEN[P.bi]} ${P.c1}:${P.v1}-${P.c2===P.c1?P.v2:P.c2+":"+P.v2}`)}&version=NIV`;
 async function suTexts(P){
   const ko=[];
@@ -1652,7 +1659,7 @@ async function paintSu(){
   // 새 묵상이면 본문 칸을 매일성경으로 (설정에서 '통독표 따라'를 고르면 그대로 둠)
   const f=$("#wpassage"); if(f&&!fromNote&&!fromWriting&&S.settings.qtSource!=="plan"&&$("#wtype")?.value==="묵상"&&(editId?cur?.date===date&&cmtBare(f.value):f.value===f.defaultValue)){ f.value=P.label; }   // 본문 칸이 빈 그날 묵상에는 저절로
   box.innerHTML=`${nav}
-    <div class="sut">${SU.title?`<b class="sutt">${esc(SU.title)}</b>`:""}<span class="supl">${esc(P.label)}</span><span class="suver" role="group" aria-label="다른 번역으로 열기 (새 창)"><a class="verlink" href="${esc(suOfficial(P,"NKRV"))}" target="_blank" rel="noopener" onclick="return popBible(this.href)" title="개역개정은 저작권 때문에 앱 안에 넣을 수 없어 대한성서공회 사이트에서 같은 구절을 엽니다">개역개정</a><a class="verlink" href="${esc(suOfficial(P,"NKT"))}" target="_blank" rel="noopener" onclick="return popBible(this.href)">새한글</a><a class="verlink" href="${esc(suOfficial(P,"RNKSV"))}" target="_blank" rel="noopener" onclick="return popBible(this.href)">새번역</a><a class="verlink" href="${esc(suNiv(P))}" target="_blank" rel="noopener" onclick="return popBible(this.href)">NIV</a></span>${SU.sched?`<small class="muted" title="두란노 공지의 월별 본문표로 미리 보는 본문입니다 — 제목·찬송가는 그날 아침에 나옵니다">미리 보기</small>`:""}</div>${SU.hymn?`<div class="suhymn" id="hymnbox">${hymnInner()}</div>`:""}
+    <div class="sut">${SU.title?`<b class="sutt">${esc(SU.title)}</b>`:""}<span class="supl">${esc(P.label)}</span><span class="suver" role="group" aria-label="다른 번역으로 열기 (새 창)"><a class="verlink" href="${esc(suOfficial(P,"NKRV"))}" target="_blank" rel="noopener" onclick="return cdVer(this,'NKRV')" title="개역개정은 저작권 때문에 앱 안에 넣을 수 없어 대한성서공회 사이트에서 같은 구절을 엽니다">개역개정</a><a class="verlink" href="${esc(suOfficial(P,"NKT"))}" target="_blank" rel="noopener" onclick="return cdVer(this,'NKT')">새한글</a><a class="verlink" href="${esc(suOfficial(P,"RNKSV"))}" target="_blank" rel="noopener" onclick="return cdVer(this,'NKSB')">새번역</a><a class="verlink" href="${esc(suNiv(P))}" target="_blank" rel="noopener" onclick="return cdVer(this,'NIV')">NIV</a></span>${SU.sched?`<small class="muted" title="두란노 공지의 월별 본문표로 미리 보는 본문입니다 — 제목·찬송가는 그날 아침에 나옵니다">미리 보기</small>`:""}</div>${SU.hymn?`<div class="suhymn" id="hymnbox">${hymnInner()}</div>`:""}
     <div class="links">
       ${SU.src==="ll"?llLinks(date):`<button class="btn small ghost" id="subtn" onclick="suNoteToggle()" title="그날 매일성경 본문(장절)에 맞춰 아침 서재에서 새벽 3시에 정리해 둔 묵상 길잡이를 봅니다 — 컴퓨터에서는 오른쪽 창으로, 휴대폰에서는 카드 아래에">${ICO.book}${$("#sunpanel")?"길잡이 창 닫기":"묵상 길잡이(해설)"}</button><button class="btn small ghost" id="suytbtn" onclick="suYtPlay()" title="성서유니온이 유튜브에 올린 그날 매일성경 오디오 해설(본문 낭독과 해설)을 앱 안 작은 재생기로 듣습니다">${ICO.audio}해설 듣기</button>`}</div>
     <details class="more"><summary>말씀 앞에서 묻기 <small class="hint" style="display:inline">· 오늘의 질문</small></summary><ol class="q" style="margin:4px 0 0">${pickQ("bible",today()+"b").map(q=>`<li>${esc(q)}</li>`).join("")}</ol></details>
