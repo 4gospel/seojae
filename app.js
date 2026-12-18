@@ -1016,6 +1016,8 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // ───────── 새 소식 (2026-10-31 팀장님: 「앞으로 개선되는 내용은 처음 앱을 열 때 팝업으로」) — 공개판과 같은 틀 ─────────
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae.newsSeen)
 const NEWS=[
+ {id:"2026-12-18",date:"2026년 12월 18일",title:"쓰던 글 버리기",items:[
+  ["🗑","「간직」 옆 「버리기」","쓰던 글이 마음에 들지 않으면 「간직」 옆 「버리기」를 눌러요. 휴지통으로 가니, 30일 안에는 서랍 → 휴지통에서 되살릴 수 있어요. 아직 간직하지 않은 새 묵상도 그대로 휴지통으로 가요.","휴대폰에서도 늘 보여요"]]},
  {id:"2026-12-14",date:"2026년 12월 14일",title:"코람데오 성경으로 읽기",items:[
   ["📖","「읽기」를 누르면 코람데오 성경 그 장으로","설정 → 아침 → 「성경 번역」에서 「코람데오」를 고르면, 「오늘의 말씀」의 「읽기」가 코람데오(말씀 서재) 성경을 바로 그 장으로 펴 줘요.","맥의 코람데오 앱 안에서는 왼쪽 말씀 서재가 그 장으로 펴져요"],
   ["↩︎","다 읽으면 「‹ 아침 서재」","휴대폰에서는 코람데오 창 왼쪽 아래 「‹ 아침 서재」를 누르면 읽던 이 화면으로 돌아와요. 돌아와서 그 분량에 ✓만 하면 돼요.",""],
@@ -3271,7 +3273,7 @@ write0(){
     <button class="btn small aibtn nofocus" id="aitog" onclick="aiToggle()" title="AI 글쓰기 도우미 — 누르면 열고, 다시 누르면 닫습니다 (글은 바꾸지 않고 제안만)">✦ AI</button>
     ${track==="bible"?`<span class="cmtgrp"><button class="btn small nofocus qx" id="cmtgo" ${CMT_RUN?"disabled":""} onclick="cmtGo()" title="이 본문의 주석을 찾아 바로 요약합니다. 다 되면 주석 요약이 화면에 나옵니다. 본문 칸이 비었으면 그날 묵상 본문으로 찾습니다">${ICO.books}주석 보기</button>${CMT_BUSY?cmtBusyHtml():""}</span>`:""}
     <button class="btn small ghost sidebtn nofocus qx" onclick="toggleSide()" id="sidebtn" title="오른쪽 칸(달력·글 정보·간직)을 접거나 폅니다">${sideBtnInner(track==="book"?!document.body.classList.contains("staside"):document.body.classList.contains("sidefold"),track!=="book"&&!!wMs(w))}</button>
-    <button class="btn small ghost nofocus discardbtn qx" onclick="discardPage()" title="${w?"이 글을 휴지통에 넣습니다 (30일 안에 서랍 → 휴지통에서 되살림)":"쓰던 내용을 버리고 빈 페이지로"}">${ICO.trash}${w?"휴지통에":"버리기"}</button>
+    <button class="btn small ghost nofocus discardbtn" onclick="discardPage()" title="이 글을 휴지통에 버립니다 — ${TRASH_DAYS}일 안에 서랍 → 휴지통에서 되살릴 수 있습니다">${ICO.trash}버리기</button>
     <button class="btn small ink" onclick="saveWriting()" title="간직 (⌘S) — 쓰는 대로 저절로도 간직됩니다">간직</button>
   </div>
   <div id="draftpick"></div>
@@ -4577,9 +4579,9 @@ function pressSeal(){
 const live=()=>S.writings.filter(w=>!w.trashed);
 const trashed=()=>S.writings.filter(w=>w.trashed).sort((a,b)=>(b.trashed||"").localeCompare(a.trashed||""));
 const TRASH_DAYS=30;
-function delWriting(id){
+function delWriting(id,noAsk){
   const w=S.writings.find(x=>x.id===id); if(!w) return; const pages=[w.notion?.page,w.notion?.index].filter(Boolean); // 책 노트(또는 아침 독서 글)와 색인 줄
-  if(!confirm(`이 글을 휴지통에 넣을까요?\n${TRASH_DAYS}일 안에 서랍 → 휴지통에서 되살릴 수 있습니다.${pages.length?"\n노션에 실린 글도 함께 노션 휴지통으로 옮깁니다.":""}`)) return;
+  if(!noAsk&&!confirm(`이 글을 휴지통에 넣을까요?\n${TRASH_DAYS}일 안에 서랍 → 휴지통에서 되살릴 수 있습니다.${pages.length?"\n노션에 실린 글도 함께 노션 휴지통으로 옮깁니다.":""}`)) return;
   const here=tab==="write"&&editId===id, tr=w.track||track, wm=wMs(w);
   w.trashed=new Date().toISOString(); w.updated=w.trashed;   // 원고 차례(items)에서는 빼지 않습니다 — 화면에서만 숨기고, 되살리면 원래 자리로 돌아옵니다
   if(here) blankPage();   // 쓰던 칸을 비우고 임시 보관도 지워, 지운 글이 자동 간직·되살림으로 다시 생기지 않게
@@ -4677,7 +4679,8 @@ function discardPage(){
   if(!$("#wbody")) return;
   const w=editId&&S.writings.find(x=>x.id===editId); if(w) return delWriting(w.id);
   const tl=new Set([...typeTpl(track,$("#wtype")?.value).split("\n").map(l=>l.trim()).filter(Boolean),...GENRE_TPL_LINES]), own=$("#wbody").value.split("\n").filter(l=>!tl.has(l.trim())).join("")+$("#wtitle").value;
-  if(chars(own)>=20&&!confirm("쓰던 글을 버리고 빈 페이지로 할까요?\n(버린 글은 되살릴 수 없습니다)")) return;
+  // 아직 간직 전인 새 글도 버리면 휴지통으로(되살릴 수 있게) — 간직한 뒤 휴지통에 넣음. 틀만 있으면 그냥 빈 페이지로
+  if(chars(own)>=1){ if(!confirm(`쓰던 글을 휴지통에 버릴까요?\n${TRASH_DAYS}일 안에 서랍 → 휴지통에서 되살릴 수 있습니다.`)) return; const kw=keepWriting(true); if(kw) return delWriting(kw.id,true); }
   const tr=track, ms=SEL_MS; blankPage(); save();
   if(tr==="book"){ backToRoom(ms); toast("쓰던 글을 버렸습니다"); return; }   // 글방: 원고 화면으로 돌아감 (원고·틀이 빠진 빈 페이지가 남지 않게)
   NAV=true; try{ goInner("write",{new:true,track:tr}); }finally{ NAV=false; } toast("빈 페이지입니다");
