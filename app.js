@@ -3660,7 +3660,7 @@ function stuHover(e){ const C=STU.cd, w=$("#studioview .stuwrap"), svg=w?.queryS
   const r=svg.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*C.W; let i=0,b=1e9; C.days.forEach((_,j)=>{ const d=Math.abs(C.X(j)-vx); if(d<b){ b=d; i=j; } });
   const x=C.days[i], a=+x.a.dev||0, n=+x.a.new||0, dr=+x.a.door||0, op=+x.a["f.open"]||0, px=C.X(i), [vl,d1,d2,d3]=g.children, dt=new Date(x.d+"T00:00:00");
   vl.setAttribute("x1",px); vl.setAttribute("x2",px); d1.setAttribute("cx",px); d1.setAttribute("cy",C.Y(a)); d2.setAttribute("cx",px); d2.setAttribute("cy",C.Y(n)); if(d3){ d3.setAttribute("cx",px); d3.setAttribute("cy",C.Y(dr)); } g.style.display="";
-  tip.innerHTML=`<b>${isNaN(dt)?esc(x.d):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${"일월화수목금토"[dt.getDay()]})`}</b><span><i class="l1"></i>연 기기 ${a}</span><span><i class="l2"></i>새로 시작 ${n}</span><span><i class="l4"></i>다시 온 기기 ${Math.max(0,a-n)}</span><span><i class="l3"></i>초대 문 앞 ${dr}</span>${op?`<span><i></i>앱 연 횟수 ${op}</span>`:""}`; tip.hidden=false;
+  tip.innerHTML=`<b>${isNaN(dt)?esc(x.d):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${"일월화수목금토"[dt.getDay()]})`}</b><span><i class="l1"></i>연 기기 ${a}</span><span><i class="l2"></i>새로 시작 ${n}</span><span><i class="l4"></i>다시 온 기기 ${Math.max(0,a-n)}</span>${dr?`<span><i class="l3"></i>초대 문 앞 ${dr}</span>`:""}${op?`<span><i></i>앱 연 횟수 ${op}</span>`:""}`; tip.hidden=false;
   const k=r.width/C.W, tw=tip.offsetWidth, th=tip.offsetHeight, cx=px*k, cy=C.Y(Math.max(a,n,dr))*k;
   tip.style.left=Math.max(0,Math.min(r.width-tw,cx+(cx>r.width/2?-tw-12:12)))+"px"; tip.style.top=Math.max(0,cy-th/2)+"px"; }
 // 새 응원 한마디는 열 때 한 번 팝업(2026-11-30 팀장님 「작성하면 내 메인 프로그램 실행 시 팝업으로」) — 서버 cheerList_가 공개 창구에 대신 물음, 본 것은 이 기기 seojae.cheerSeen(가장 새것의 시각)
@@ -3715,13 +3715,13 @@ function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.d
     const chart=`<svg class="stuchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="날마다 연 기기·새로 시작한 기기·초대 문 앞까지 온 기기">${ticks}${lab}<path d="${line("dev")}" class="stul1"/><path d="${line("back")}" class="stul4"/><path d="${line("new")}" class="stul2"/><path d="${line("door")}" class="stul3"/>${days.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(+x.a.dev||0)}" r="${days.length>60?1.5:2.5}" class="stud1"/>`).join("")}<g class="stuhov" style="display:none"><line class="stuvl" y1="${Y(mx)}" y2="${Y(0)}"/><circle class="stuh1" r="4.5"/><circle class="stuh2" r="4"/><circle class="stuh3" r="3.5"/></g></svg>`;
     STU.cd={days,X,Y,W,H};
     const started=sum("s.drive")+sum("s.local"), wrote=sum("u.save"), door=sum("door");
-    const funnel=stuBars([{l:"초대 암호 창이 뜬 기기",v:door},{l:"앱을 연 기기",v:sum("dev"),s:door?` · 문 앞의 ${stuPct(sum("dev"),door)}%`:""},{l:"구글·이 기기로 시작한 기기",v:started,s:` · 연 기기의 ${stuPct(started,sum("dev"))}%`},{l:"묵상을 펼친 기기",v:sum("u.qt"),s:` · ${stuPct(sum("u.qt"),sum("dev"))}%`},{l:"글을 간직한 기기",v:wrote,s:` · ${stuPct(wrote,sum("dev"))}%`}].filter(r=>r.v||r.l.startsWith("앱")));
+    const funnel=stuBars([...(door?[{l:"초대 암호 창이 뜬 기기",v:door}]:[]),{l:"앱을 연 기기",v:sum("dev"),s:door?` · 문 앞의 ${stuPct(sum("dev"),door)}%`:""},{l:"구글·이 기기로 시작한 기기",v:started,s:` · 연 기기의 ${stuPct(started,sum("dev"))}%`},{l:"묵상을 펼친 기기",v:sum("u.qt"),s:` · ${stuPct(sum("u.qt"),sum("dev"))}%`},{l:"글을 간직한 기기",v:wrote,s:` · ${stuPct(wrote,sum("dev"))}%`}].filter(r=>r.v||r.l.startsWith("앱")));
     const a7=Array.from({length:7},(_,i)=>({l:`${i+1}일`,v:sum("a7."+(i+1))})).filter(r=>r.v), a7t=a7.reduce((a,r)=>a+r.v,0);
     body=kpis([["오늘 연 기기",last.dev||0,"오늘 앱을 연 기기 수"],["하루 평균",avg("dev"),`${STU.days}일 하루 평균 ${delta(sum("dev"),psum("dev"))}`],["최근 7일 연 기기",wau||"—",wau?"지난 7일에 한 번이라도 연 기기":"12월 9일부터 셈"],["고착도",wau&&dau7<=wau?stuPct(dau7,wau)+"%":"—",wau&&dau7<=wau?"하루 평균 ÷ 7일 연 기기 — 높을수록 날마다 옴":"새 판(4.3) 기기가 다 모이면 보여요"],
       ["새로 시작",sum("new"),`${STU.days}일 동안 처음 ${delta(sum("new"),psum("new"))}`],["다시 온 기기",Math.max(0,back),`${STU.days}일 · 연 기기의 ${stuPct(Math.max(0,back),sum("dev"))}% ${delta(Math.max(0,back),Math.max(0,psum("dev")-psum("new")))}`],["하루 머문 시간",stayAvg?stuMin(stayAvg):"—","한 기기가 하루에 머문 평균(손을 댄 동안)"],["글 간직",pct("u.save","dev")+"%","연 기기 가운데 그날 글을 간직한 비율"],
-      ["초대 문 앞",door,`${STU.days}일 · 암호 창까지 온 기기`],["앱 설치",pct("app.app","dev")+"%","앱(홈 화면)으로 연 비율"],["구글 저장",pct("s.drive","dev")+"%","구글 드라이브에 간직하는 비율"],["휴대폰",pct("m.phone","dev")+"%","휴대폰으로 연 비율"]])
-      +sec(`날마다 <span class="stulg"><i class="l1"></i>연 기기 <i class="l2"></i>새로 시작 <i class="l4"></i>다시 온 기기 <i class="l3"></i>초대 문 앞</span> <small>마우스를 올리면(휴대폰은 눌러 보면) 그날 숫자</small>`,`<div class="stuwrap" onpointermove="stuHover(event)" onpointerdown="stuHover(event)" onpointerleave="if(event.pointerType==='mouse') stuHover()">${chart}<div class="stutip" hidden></div></div>`)
-      +`<div class="stu2">${sec(`문 앞에서 글까지 <small>(${STU.days}일 · 기기 날 수)</small>`,funnel)}${sec(`최근 7일 가운데 연 날 <small>(연 날 기준)</small>`,a7.length?stuBars(a7.map(r=>({...r,s:` · ${stuPct(r.v,a7t)}%`}))):`<p class="hint">12월 9일부터 쌓여요.</p>`)}</div>`;
+      ...(door?[["초대 문 앞",door,"12월 21일에 없앤 암호 창까지 온 기기"]]:[]),["앱 설치",pct("app.app","dev")+"%","앱(홈 화면)으로 연 비율"],["구글 저장",pct("s.drive","dev")+"%","구글 드라이브에 간직하는 비율"],["휴대폰",pct("m.phone","dev")+"%","휴대폰으로 연 비율"]])
+      +sec(`날마다 <span class="stulg"><i class="l1"></i>연 기기 <i class="l2"></i>새로 시작 <i class="l4"></i>다시 온 기기${door?` <i class="l3"></i>초대 문 앞`:""}</span> <small>마우스를 올리면(휴대폰은 눌러 보면) 그날 숫자</small>`,`<div class="stuwrap" onpointermove="stuHover(event)" onpointerdown="stuHover(event)" onpointerleave="if(event.pointerType==='mouse') stuHover()">${chart}<div class="stutip" hidden></div></div>`)
+      +`<div class="stu2">${sec(`처음 열기에서 글까지 <small>(${STU.days}일 · 기기 날 수)</small>`,funnel)}${sec(`최근 7일 가운데 연 날 <small>(연 날 기준)</small>`,a7.length?stuBars(a7.map(r=>({...r,s:` · ${stuPct(r.v,a7t)}%`}))):`<p class="hint">12월 9일부터 쌓여요.</p>`)}</div>`;
   } else if(T==="time"){
     const hr=Array.from({length:24},(_,h)=>sum("h."+h)), wd=Array(7).fill(0), wdn=Array(7).fill(0), heat=Array.from({length:7},()=>Array(24).fill(0));
     days.forEach(x=>{ const w=new Date(x.d+"T00:00:00").getDay(); wd[w]+=+x.a.dev||0; wdn[w]++; for(let h=0;h<24;h++) heat[w][h]+=+x.a["h."+h]||0; });
@@ -9540,7 +9540,7 @@ async function hamKey(make){
   if(HAM_PUB||HAM_LOCAL){ if(!S.settings.hamKey&&make){ const u=crypto.getRandomValues(new Uint8Array(32)); S.settings.hamKey=btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); save(); } return S.settings.hamKey||""; }
   const c=hamLs("Pass"); if(c) return c; if(!GAS) throw new Error("구글과 이어진 뒤에 볼 수 있어요");
   HAM_KEYP=HAM_KEYP||gcall("tgPass").then(r=>{ if(!r||!r.key) throw new Error("열쇠를 받지 못했어요"); hamLs("Pass",r.key); return r.key; }).finally(()=>{ HAM_KEYP=null; }); return HAM_KEYP; }
-async function hamCall(fn,a,make){ const key=await hamKey(make), o={...(a||{})}; if(key) o.key=key; if(hamNick()) o.nick=o.nick||hamNick(); if(HAM_PUB) o.inv=invCode();
+async function hamCall(fn,a,make){ const key=await hamKey(make), o={...(a||{})}; if(key) o.key=key; if(hamNick()) o.nick=o.nick||hamNick();
   let r; try{ r=await fetch(HAM_URL,{method:"POST",body:JSON.stringify({fn,args:[o]})}); }catch(_){ throw new Error(navigator.onLine===false?"인터넷에 연결되면 다시 보여 드릴게요":"잠시 닿지 못했어요"); }
   const j=await r.json().catch(()=>({})); if(!j.ok) throw new Error(j.error||"잠시 닿지 못했어요"); return j.result; }
 // ── 무엇을 나누나: 묵상은 글의 meta.ham(1 별명 · a 이름 없이 · 0 비밀글), 책은 b.ham(같은 뜻)
@@ -9598,7 +9598,7 @@ async function hamSync(all){ if(!READY||NEED_CONNECT||HAM_BUSY) return; const pu
 async function hamNow(){ clearTimeout(HAM_T); HAM_T=null; for(let i=0;HAM_BUSY&&i<60;i++) await new Promise(r=>setTimeout(r,150)); await hamSync(true); }
 // 처음 나눌 때 한 번 여쭘(공개판 — 묵상은 신앙·마음 이야기라 꼭 알고 나누시게)
 function hamOk(){ if(!HAM_PUB||S.settings.hamOk) return true;
-  if(!confirm("‘함께’에 처음 나누시네요 🌿\n\n• 초대받은 분들이 내 별명과 나눈 글을 볼 수 있어요.\n• 앞으로 책장에 꽂는 책은 표지와 제목, 읽은 분량이 저절로 보여요. 「비밀책」에 체크하면 빠져요.\n• 묵상에는 신앙과 마음 이야기가 담기니, 실명·연락처나 다른 분의 사정은 빼고 나눠 주세요.\n• 언제든 「비밀글」·「비밀책」으로 바꾸면 서버에서 바로 지워져요.\n\n함께 나눌까요?")) return false;
+  if(!confirm("‘함께’에 처음 나누시네요 🌿\n\n• 아침 서재를 쓰는 분이라면 누구나 내 별명과 나눈 글을 볼 수 있어요.\n• 앞으로 책장에 꽂는 책은 표지와 제목, 읽은 분량이 저절로 보여요. 「비밀책」에 체크하면 빠져요.\n• 묵상에는 신앙과 마음 이야기가 담기니, 실명·연락처나 다른 분의 사정은 빼고 나눠 주세요.\n• 언제든 「비밀글」·「비밀책」으로 바꾸면 서버에서 바로 지워져요.\n\n함께 나눌까요?")) return false;
   S.settings.hamOk=today(); save(); return true; }
 // ── 글 화면의 봉인 칸: 「🔒 비밀글」 체크. 풀고 간직하면 함께에 나눠짐
 let HAM_W=null;   // 지금 글에서 고른 것 {sec,anon} — 글을 옮기면 비움
@@ -9632,7 +9632,7 @@ let HAM={kind:"med",at:0,busy:false,err:"",open:new Set(),say:"",mine:null,more:
 function hamCache(){ if(!HAM_D) HAM_D=hamLs("Cache")||{med:{posts:[]},book:{posts:[]},touch:""}; return HAM_D; }
 const hamKeep=()=>{ HAM.mut=(HAM.mut||0)+1; const d=hamCache(); hamLs("Cache",{med:{posts:d.med.posts.slice(0,40),more:d.med.more},book:{posts:d.book.posts.slice(0,40),more:d.book.more},touch:d.touch}); };
 // 내 기록을 다 받기 전에도 부름(2026-12-10 팀장님 「불러오기가 오래 걸려」): 글을 보는 데는 열쇠만 있으면 됨. 내 글과 맞추기(hamRecon)만 기록을 다 받은 뒤
-const hamCan=()=>!NEED_CONNECT&&(READY||(HAM_PUB?!!S.settings.hamKey&&!!invCode():HAM_LOCAL?!!S.settings.hamKey:true));
+const hamCan=()=>!NEED_CONNECT&&(READY||(HAM_PUB?!!S.settings.hamKey:HAM_LOCAL?!!S.settings.hamKey:true));
 function hamRecon(){ if(!READY||!HAM.wids) return; const on=new Set(HAM.wids), pub=hamLs("Pub")||{}, want=hamWant(); let ch=false;   // 다른 기기에서 나눈 것과 맞춤: 서버에 있는데 여기서는 비밀글·지운 글이면 거두고, 서버에 없으면 다시 올릴 수 있게
       for(const k of on) if(!pub[k]){ const id=k.replace(/^bk-/,""), L=k.startsWith("bk-")?S.books:S.writings; if(want.has(k)){ pub[k]=hamSig(want.get(k)); ch=true; } else if(L.some(x=>x.id===id)||S.deleted?.[id]){ pub[k]="?"; ch=true; } }
       for(const k of Object.keys(pub)) if(!on.has(k)){ delete pub[k]; ch=true; }
