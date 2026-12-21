@@ -727,36 +727,10 @@ function sideTip(){ if(document.querySelector(".sidetip")) return; const mac=/Ma
   ov.innerHTML=`<section class="sheet" style="max-width:560px;margin:50px auto;display:grid;gap:10px"><p class="label" style="margin:0">성경 창을 띄워 둔 채 쓰려면</p>
     <p class="sub" style="margin:0">새한글·새번역·개역개정·NIV는 저작권 때문에 대한성서공회·성경 사이트에서만 볼 수 있고, 그 사이트가 다른 프로그램 안에 넣는 것을 막아 두어 앱 위에 고정할 수 없습니다. 대신 <b>화면을 반씩 나눠</b> 두면 앱을 눌러도 성경 창이 사라지지 않습니다.</p>
     <ul style="margin:0;padding-left:1.2em;line-height:1.8">${touch?"":`<li><b>나란히 놓기</b>: 성경 창을 열면 성경 창은 화면 오른쪽 끝에 세로로, 아침 서재는 그 왼쪽으로 저절로 놓입니다(설치한 앱은 창 크기가, 브라우저 탭은 화면이 좁혀짐). 전체 화면이거나 창이 좁으면 되지 않으니 창을 보통 크기로 두세요. 성경 창을 닫으면 원래대로 돌아옵니다(설정 → 아침 → 「성경 통독」의 「성경 창」에서 끄기).</li>`}${touch?`<li><b>갤럭시</b>: 최근 앱 단추(▢ 또는 |||) → 아침 서재 아이콘을 누름 → 「분할 화면으로 열기」 → 아래쪽에 크롬(성경 창)을 고르기</li>`:`<li><b>${mac?"맥":"컴퓨터"}</b>: ${mac?"성경 창 왼쪽 위 <b>초록 단추</b>에 마우스를 올리면 나오는 메뉴에서 「오른쪽에 배치」를 고르고, 아침 서재 창을 왼쪽에 둡니다 (단축키: fn + control + → / ←)":"성경 창을 화면 오른쪽 끝으로 끌어 붙이고(⊞ + →), 아침 서재 창을 왼쪽에 둡니다 (⊞ + ←)"}</li>`}
-      <li><b>개역한글·영어 본문</b>은 「본문 작은 창」으로 앱 위에 늘 떠 있는 작은 창으로 볼 수 있습니다.</li><li><b>해설 듣기</b>는 앱 안 재생기로 들려 다른 메뉴로 옮겨도 계속됩니다.</li></ul>
+      <li><b>개역한글·영어 본문</b>은 「본문 작은 창」으로 앱 위에 늘 떠 있는 작은 창으로 볼 수 있습니다.</li><li><b>해설 듣기</b>는 유튜브의 그날 해설이 앱 안 작은 창에서 나와, 다른 메뉴로 옮겨도 계속됩니다.</li></ul>
     <div class="row" style="gap:6px"><button class="btn ink" data-ok>알겠습니다</button><button class="btn ghost" data-x>닫기</button></div></section>`;
   document.body.appendChild(ov); const done=()=>{ try{ localStorage.setItem("seojae.sideTip","1"); }catch(_){} ov.remove(); };
   ov.querySelector("[data-ok]").onclick=done; ov.querySelector("[data-x]").onclick=done; ov.onclick=e=>{ if(e.target===ov) done(); }; }
-// ───────── 매일성경 듣기: 앱 안 작은 재생기 — 메뉴를 옮겨도 계속, 빠르기·10초 이동, 들은 자리 기억, 잠금 화면 조절 ─────────
-function suListen(){ if(!SU?.audio) return; let el=$("#suplayer"); const a0=el?.querySelector("audio");
-  if(el&&el.dataset.src===SU.audio){ el.hidden=false; el.classList.remove("min"); suPlace(el); if(a0.paused) a0.play().catch(()=>{}); return; }
-  if(!el){ el=document.createElement("div"); el.id="suplayer"; el.className="suplayer"; document.body.appendChild(el); }
-  let rate=1; try{ rate=+localStorage.getItem("seojae.suRate")||1; }catch(_){}
-  const src=SU.audio, title=`${SU.title||"매일성경"}`, sub=`${SU.book||""} ${SU.range||""}`.trim();
-  el.dataset.src=src; el.hidden=false; el.classList.remove("min");
-  el.innerHTML=`<div class="spl-t"><span class="spl-ic">🎧</span><div><b>${esc(title)}</b><small>매일성경 · ${esc(sub)}</small></div><span class="spacer"></span><button class="spl-pp" data-pp title="재생 / 멈춤">▶</button><button data-min title="작게 / 크게">▾</button><button data-x title="닫기">✕</button></div>
-    <audio controls preload="metadata" src="${esc(src)}"></audio>
-    <div class="spl-b"><button data-sk="-10">↺ 10초</button><button data-sk="10">10초 ↻</button><span class="spacer"></span>${[0.8,1,1.2,1.5].map(r=>`<button data-r="${r}" class="${r===rate?"on":""}">${r}×</button>`).join("")}</div>`;
-  const a=el.querySelector("audio"); a.playbackRate=rate;
-  try{ const p=JSON.parse(localStorage.getItem("seojae.suAudio")||"null"); if(p?.src===src&&p.t>5) a.addEventListener("loadedmetadata",()=>{ if(p.t<a.duration-5) a.currentTime=p.t; },{once:true}); }catch(_){}
-  let lastSave=0; a.ontimeupdate=()=>{ if(Date.now()-lastSave<4000) return; lastSave=Date.now(); try{ localStorage.setItem("seojae.suAudio",JSON.stringify({src,t:Math.floor(a.currentTime)})); }catch(_){} };
-  a.onended=()=>{ try{ localStorage.removeItem("seojae.suAudio"); }catch(_){} el.classList.remove("playing"); };
-  const pp=el.querySelector("[data-pp]"); a.onplay=()=>{ el.classList.add("playing"); pp.textContent="❚❚"; try{ if(MUSIC.playing) MP?.pauseVideo(); }catch(_){} }; a.onpause=()=>{ el.classList.remove("playing"); pp.textContent="▶"; };   // 말씀 듣기를 켜면 찬송가·CCM은 멈춤
-  pp.onclick=()=>{ a.paused?a.play().catch(()=>{}):a.pause(); };
-  a.addEventListener("timeupdate",()=>{ if(a.duration) el.style.setProperty("--p",(a.currentTime/a.duration*100).toFixed(1)); });
-  a.onerror=()=>toast("듣기 파일을 받지 못했습니다 — 인터넷 연결을 확인해 주세요");
-  el.querySelector("[data-x]").onclick=()=>{ a.pause(); el.hidden=true; };
-  el.querySelector("[data-min]").onclick=()=>{ el.classList.toggle("min"); suPlace(el); };
-  suDrag(el); suPlace(el);
-  el.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{ a.currentTime=Math.max(0,Math.min((a.duration||1e9)-1,a.currentTime+(+b.dataset.sk))); });
-  el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ a.playbackRate=+b.dataset.r; try{ localStorage.setItem("seojae.suRate",b.dataset.r); }catch(_){} el.querySelectorAll("[data-r]").forEach(x=>x.classList.toggle("on",x===b)); });
-  if("mediaSession" in navigator){ try{ navigator.mediaSession.metadata=new MediaMetadata({title,artist:"매일성경 · 성서유니온",album:sub});
-    navigator.mediaSession.setActionHandler("seekbackward",()=>{ a.currentTime=Math.max(0,a.currentTime-10); }); navigator.mediaSession.setActionHandler("seekforward",()=>{ a.currentTime+=10; }); }catch(_){} }
-  a.play().catch(()=>{}); }
 // 재생기 끌어 옮기기: 위 줄(작게일 때는 어디든)을 잡고 끕니다. 자리는 이 기기에 기억(seojae.suPos), 화면 밖으로는 못 나감
 function suPlace(el,key="seojae.suPos"){ let p=null; try{ p=JSON.parse(localStorage.getItem(key)||"null"); }catch(_){} if(!p){ el.style.left=el.style.top=el.style.right=el.style.bottom=""; return; }
   Object.assign(el.style,{right:"auto",bottom:"auto"}); const r=el.getBoundingClientRect(), x=Math.max(6,Math.min(innerWidth-r.width-6,p.x)), y=Math.max(6,Math.min(innerHeight-r.height-6,p.y)); Object.assign(el.style,{left:x+"px",top:y+"px"}); }   // 크기가 바뀐 즉시 화면 안으로
@@ -977,7 +951,7 @@ const devoSrc=()=>Object.assign({},DEVO_DEF,CONF.devo||{});
 function devoSection(){ const d=devoSrc(), q=QB[qbK()];
   return `<section class="sheet tape c compact"><p class="label">오늘의 묵상 자료</p>
     <p class="sub">묵상 화면의 오늘 본문 위치·제목·찬송가 번호는 고른 묵상지 <b>${esc(q.org)} 「${esc(q.n)}」</b>을 따릅니다(바꾸기: 설정 → 아침 → 「묵상지」 또는 묵상 카드 맨 위 「${esc(q.n)} ▾」). 본문 글자는 저작권이 끝난 개역한글·영어 WEB으로 보여 드립니다.</p>
-    <p class="sub">해설은 아침 서재가 그날 본문에 맞춰 정리해 제공하는 <b>「묵상 길잡이」</b>로 보여 드립니다.${qbK()==="su"?" 매일성경의 「해설 듣기」는 성서유니온의 본문 낭독·해설 음성을 앱 안에서 들려 드립니다.":""}</p>
+    <p class="sub">해설은 아침 서재가 그날 본문에 맞춰 정리해 제공하는 <b>「묵상 길잡이」</b>로 보여 드립니다.${qbK()==="su"?" 매일성경의 「해설 듣기」는 성서유니온이 유튜브에 올린 그날 해설을 앱 안 작은 창으로 틀어 드립니다.":""}</p>
     <p class="hint">『매일성경』은 성서유니온선교회, 『생명의 삶』은 두란노서원의 묵상지예요. 아침 서재는 두 곳과 제휴하지 않은 개인이 만든 앱이라, 각 묵상지의 해설은 그곳에서 구독해 보실 수 있어요. <a href="${esc(safeUrl(q.home(today()))||"#")}" target="_blank" rel="noopener">${esc(q.org)} 「${esc(q.n)}」 보기 ↗</a></p></section>`; }
 function setGroups(){ const R=S.reminder||{}, rOn=!!(R.on&&R.clock!==false), p=S.settings.plan||{}, cur=planObj(), ps=pomoSet(), rules=vrList("rules").filter(x=>x.on!==false).length, voice=vrList("voice").length;
   let theme="light"; try{ theme=localStorage.getItem("seojae.theme")||"light"; }catch(_){} const fs=+(()=>{ try{ return JSON.parse(localStorage.getItem("seojae.look")||"{}").fs; }catch(_){ return 0; } })()||0;
